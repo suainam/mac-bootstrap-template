@@ -1,19 +1,34 @@
 ---
 name: dashenlin-ppt-polish
-description: Use when editing or reviewing DaShenLin annual or quarterly review slides, or merging and exporting approved slide lanes in product_strategy.
+description: Use when polishing DaShenLin review slides via SVG lanes, patching existing PPTX slides/notes in place with minimal XML diffs, auditing typography/forbidden terms, or previewing slide PNGs in product_strategy.
 ---
 
 # 大参林述职 PPT
 
 按页校对、预览、确认。以当前磁盘稿为基线。项目工具位于 `topics/smart_assortment/04_outputs/ppt_master/templates/dashenlin/`，从仓库根目录运行命令。
 
-1. **锁定基线。** 核对目标文件、版本、页码和合并负责人。用户刚保存过 PPTX 时，检查 `xxd -l 16 <file.pptx>`；遇到 `%TSD-Header-###%`，按 `decrypt-materialize` 的调用规则取得可读副本。用 `scripts/page_lane.py status <workspace> --slides <页码>` 检查已有 lane，复用当前 lane 或用 `extract <workspace> --slides <页码>` 抽页。完成条件：目标页和备注可读，lane 基线对应当前工作区，素材相对路径可解析。
-2. **核数、定主张、改页面。** 数字变更先列跨页对照，核对指标、值、单位、范围、截至时间和来源；以当前生产运行态与用户最新口径为准，淘汰文档中过时的“未上线/未验收”旧边界。用 claim-first 把核心结论与量化值放进顶部横幅，用 SMART 检查范围、业务动作、结果和时间，用 humanizer-zh 改成评委能直接理解的业务语言（技术平台页同样去工程黑话）。把计算口径放在页脚或备注。区分已完成成果和计划，AI 提效写已证实的交付，有实测才写节省时间。按分工编辑 `slide.svg` 和 `note.md`。完成条件：每页一个主张，每个数字和时间可追溯，跨页相同口径一致。
-3. **审核、渲染、预览。** 从仓库根目录运行技能目录下的 `scripts/preview-lane.sh <lane_dir>`。打开生成的 `preview.png`，核查图像加载、比例、遮挡、截断、留白和字号；正文至少 14px，每卡要点精炼（通常不超过 3 条），朱红每卡最多两处。先发 PNG，再发 SVG。完成条件：`audit-svg --check-copy` 为 0 违规，实看 PNG 无显示缺陷，用户收到两种预览。
-4. **确认、交接、合并。** 用户确认后，交给约定的合并负责人，附页码、lane 路径、主要变更、已跑检查和待核对项。负责合并时先查 lane 状态；基线已变则先对齐修改，再用 `merge <workspace> --slides <页码>` 合入。完成条件：交接有发送证据；如果本轮负责交付，正式稿通过下述发布检查并记录版本。
+## 路径选择（先选一）
+
+- **SVG Lane 改版**（重排布局、新建/合并页面）：走 `scripts/page_lane.py` 抽取与合并链路。
+- **原生 PPTX 原位微调**（保版式、保页序、只改数值/文案/备注/矢量图）：按 [原生 PPTX 保真补丁规范](references/pptx-in-place-patch.md) 以源 ZIP 为底做最小 XML 替换。
+
+## 执行步骤
+
+1. **锁定基线与先给建议。** 核对目标文件、版本、页码；遇 `%TSD-Header-###%` 先用 `decrypt-materialize` 解密。新改页面前先给出 2–3 条具体优化建议或列明数据真源原文与门店范围，与用户对齐后再动稿。完成条件：目标页、备注与真源口径已对齐。
+2. **核数、定主张、业务化改写。**
+   - **指标与口径**：展开完整指标名（如「目录销售额占比」「目录毛利额占比」「店均清理不动销库存成本」），用业务可读口径（如「组货口径」）替代内部字母代号；页脚仅写业务口径与统计截至时间。
+   - **视觉与叙事**：顶部横幅放 claim-first 量化结论；采用平面去框构图（左对齐轴、细分隔线、顶部 KPI ≤ 3 个）。同期对比使用「去年 vs 今年」并列双柱；证明仓库承接无压优先用「实收柱状 + 周转折线」组合图；策略归因按「存量下行 → 增量正贡献 → 汰换优化 → 净正收益」组织；工作举证避免写成修复自身 bug。改动克制，保留原版层级与排版风格。
+   - **布局与对齐**：同栏新图元对齐上方标题 `x` 基准线；左右栏与季度多列时间轴（如 Q1–Q4）垂直均匀铺展至近底线（不挤在上半区）；同栏多张图片高度均衡协调（上排对齐）；清除段落遗留 `<a:buChar>` 圆点与缩进；术语业务化（「货架异常率」替代「失配」）；正文页缺少 `master-shape` 绿色页眉横条或书签时从基准页补回最底层。
+   - **去 AI 味与色阶呼应**：横幅与小标题使用业务直白动词（避开「定位堵点/反哺/迭代」等模板词）；重点栏切换主色时，对应图注或子模块主色同步呼应。
+   - 完成条件：每页单一主张、零内部黑话、每个数字可追溯至真源。
+3. **几何检查、门禁与渲染预览。**
+   - 改后必跑**四项硬阻断脚本检查**（任一不通过不得出图）：① `buChar == 0`（无遗留圆点）；② `overlaps == 0` 与 `WRAP == 0`（防碰撞与意外换行）；③ 同页多栏底部 `max_y` 差 `<= 40pt`（防止某栏或季度计划挤在上半区）；④ 正面业务表达与真源口径全量复核（覆盖正文与备注，无负向残留词或缩略黑话）。更新矢量图元前先按名称前缀全清旧节点。
+   - 整稿收官时运行 `dashenlin_ppt_kit.py audit-gates <pptx> --content-slides <spec>` 与 `dashenlin_ppt_kit.py audit-pptx <pptx> --rebuilt-slides <spec>`（验证全稿 `buChar == 0`、无旧口径/禁用词、页眉一致、字体 `PingFang SC` `0 violations`）及 `pptx_delivery_check.py`。
+   - 生成单页 PNG（SVG 走 `preview-lane.sh`，PPTX 走单页拆出 + `qlmanage -t -s 1920`）发用户确认。完成条件：门禁 `0 violations`，无重叠/截断/意外换行。
+4. **确认、归档与交付。** 用户确认单页后进入下一页；整稿定稿后记录源稿与归档版 SHA-256、口径与改动清单至本地归档说明（合并/发布按 `PLAYBOOK.md` 执行）。
 
 ## 按需读取
 
-- **布局**：改横幅、卡片、图表和母版时，读项目工具目录的 `PLAYBOOK.md`「Visual Design & Layout Craft」和 `templates/` 中的品牌与版式规范。
-- **黄金案例**：改策略归因、平台截图或有计划里程碑时，读 [案例索引](references/golden-cases.md)。案例用来借鉴页面结构，数字以本轮来源为准。
-- **发布**：合并并导出整套 PPTX 时，按 `PLAYBOOK.md` 的整稿流程执行。刷新 authoring summary，完成 round-trip SVG 检查及导出（若插入新页，先重算 `rebuilt_slides` 再 `apply-pingfang`），跑 PPTX 交付检查与 `audit-pptx`，执行 `.venv/bin/pytest -v topics/smart_assortment/tests/test_ppt_master_dashenlin.py` 和 `make repo-check`，并复核导出后的关键页。
+- **原生 PPTX 补丁**：[原生 PPTX 保真补丁规范](references/pptx-in-place-patch.md)（ZIP 最小替换、`.rels` 动态寻址、`/tmp` 校验与 `qlmanage` 渲染）。
+- **布局与视觉**：项目工具目录 `PLAYBOOK.md`「Visual Design & Layout Craft」及 `templates/` 规范。
+- **黄金案例**：[案例索引](references/golden-cases.md)（借鉴结构，数字以本轮真源为准）。
