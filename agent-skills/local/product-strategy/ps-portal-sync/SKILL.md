@@ -1,6 +1,6 @@
 ---
 name: ps-portal-sync
-description: Product-strategy portal automation, auto-routed by URL host or task wording, no skill name needed. wiki.dslbuy.com (Confluence edit/publish, REST-first), devops.dslbuy.com (demand extraction, timesheet), xzapp.dslbuy.com/hpm (review draft), assortment.dslyy.com (board check), doc.weixin.qq.com/sheet (WBS sheet). Use when the user pastes any of these URLs or says 改 wiki, 填工时, 提取需求, 写 HPM, 改推进表, 验收看板.
+description: "拉效能平台原始需求（按编号、部门常用视图、季度底稿增量），填 DevOps 工时，维护 Wiki、HPM 自评、商品决策看板或企微推进表。按 devops.dslbuy.com、wiki.dslbuy.com、xzapp.dslbuy.com/hpm、assortment.dslyy.com、doc.weixin.qq.com/sheet 路由。"
 ---
 
 # 商品策略中台门户协同 (ps-portal-sync)
@@ -30,7 +30,7 @@ description: Product-strategy portal automation, auto-routed by URL host or task
 - **`timesheet-audit`（工时闭环审计）**：工时填报前必须通过本地 Git 日志与需求号完成交叉比对，单日上限 8.0 小时，整周合计严格等于 40.0 小时。
 - **`wiki-rest-first`（REST 接口秒级直写）**：Confluence Wiki 更新优先直接调用 REST API（`GET /rest/api/content/{id}` 与 `PUT /rest/api/content/{id}`，附带 `X-Atlassian-Token: nocheck`），避免 TinyMCE 繁重 DOM 渲染与多步 UI 往返；复杂视觉样式才走 TinyMCE。
 - **`wiki-sync`（增量结构与附件守恒）**：Wiki 文档必须采用定点章节追加或锚点幂等替换，严禁全量清空覆盖；附件必须通过 `/child/attachment` 实体化上传后以 `<ac:image><ri:attachment .../></ac:image>` 宏结构关联。
-- **`xhr-api-first`（接口优先拉取）**：在 DevOps 批量提取原始需求时，优先在微前端 `pmp.dslbuy.com` 帧内拦截 XHR `Authorization` 头并直调 `devops-order.dslbuy.com/demand/manager/detail?demandId=<ID>`（本地 CLI 调用需加 `--noproxy '*'`），取代逐行点击抽屉的慢速且易截断 DOM 解析。
+- **`xhr-api-first`（接口优先拉取）**：DevOps 需求详情复用已登录页面的读取链路，提取步骤见 2A。
 - **`extension-target-discipline`（扩展靶标隔离纪律）**：Jev 浏览器扩展通过 CDP 仅维护经由 `Target.createTarget` 显式创建并附加调试器的标签，绝不主动泄露或接管用户在 Chrome 中原生打开的其它标签。`browser.listPages()` 或 `targets: 0` 仅表示未注册活动调试靶标，严禁误判为“浏览器没有标签”或“系统不支持”。
 - **`no-blind-getpage`（防盲目新建纪律）**：`browser.getPage(name)` 底层为 get-or-create 语义。当靶标失联时切勿原样循环重试，否则会不断产生同名/多重标签；必须先调用 `browser.newPage()` 获取稳定 handle，或复用已知 targetId。
 - **`native-goto-first`（原生导航优先）**：在跨源（跨域）页面导航时，禁止裸用 `p.frames()[0].evaluate(url => location.href = url)`，跨源进程隔离（RenderFrameHost swap）会直接导致 Puppeteer 的 `LifecycleWatcher` 报 `Navigating frame was detached` 崩溃；必须统一使用 `await page.goto(url, { waitUntil: "domcontentloaded" })`。
@@ -110,16 +110,12 @@ flowchart TD
 
 **触发条件**：拉取原始需求列表导出本地底稿 (`/#/story/list` → `01_source_data/demand-<ID>-<所属板块>-<中文简称>.md`)、编辑需求状态、周度工时申报 (`/#/timeWise/timeSheet`)。
 
-#### 2A. 原始需求单条/批量提取 (`xhr-api-first`)
-1. **微前端 Frame 穿透**：
-   - 导航至 `https://devops.dslbuy.com/#/story/list`（使用 `f0.evaluate(url => location.href = url)` 规避跨进程崩溃），定位微前端子帧 `f1 = page.frames().find(f => f.url().includes("pmp.dslbuy.com"))`。
-   - 页面默认激活 `常用` 视图（`产品线 = 数智中台部/数据智能`，`需求状态 = 待应答[3]、待排期[5]、排期中[11]、研发中[6]`，分页 100 条/页）。
-2. **令牌捕获与接口直拉**：
-   - 遵循 [`references/element_ui_patterns.md`](references/element_ui_patterns.md) 第 4 节或调用 [`scripts/extract_devops_demand.js`](scripts/extract_devops_demand.js)：通过拦截 `XMLHttpRequest.prototype.setRequestHeader` 点击首行唤起一次请求即可捕获有效 `Authorization` JWT，随后关闭抽屉。
-   - 批量或单条请求 `https://devops-order.dslbuy.com/demand/manager/detail?demandId=<ID>`（本地 `curl` 必须带 `--noproxy '*'` 绕过代理），一次性获取结构化 JSON（基础字段、量化目标 `valueDescribe`、富文本 `contentDescribe`、关联工作项 `jiras[]` 及 OSS 附件 `files[]`）。
-3. **底稿落盘 (`grounded`)**：
-   - 严格对齐 [`examples/golden_demand_extraction.md`](examples/golden_demand_extraction.md) 模板写入 `topics/<topic_id>/01_source_data/demand-<ID>-<所属板块>-<中文简称>.md`（其中 `<所属板块>` 去除 `商品决策平台-` 冗余前缀，如 `智能组货`、`智能选品`、`策略分析`）及汇总索引。
-   - **完成标准**：所有命中需求均生成独立底稿文件，包含完整 4 节结构（基础信息表、Linked Stories 表、100% 还原的需求原文与附件链接、口径线索），无 `null` 脏字符或 HTML 残留标签。
+#### 2A. 拉取原始需求
+
+1. **登录**。打开 [原始需求](https://devops.dslbuy.com/#/story/list)。复用 `huashu-jev-automation` 的 `huashu_driver.mjs`，会话失效时先执行该 skill 的 SSO 模式。页面加载完成以 PMP 需求列表可读为准。
+2. **锁定范围**。给定编号时按编号取明细。拉取部门需求或更新季度底稿时，选择「筛选 → 自定义筛选器 → 常用」，回读选中标签和实时总条数，逐页直到唯一 `Demand` 编号数等于总条数。分类依据用标题、模块和项目字段，关键词与日期仅用于在核实后的名单内缩小用户指定范围。
+3. **对账与提取**。先查本地既有底稿目录、索引和 [`extract_devops_demand.js`](scripts/extract_devops_demand.js)。按编号去重，子需求后缀与父编号分别核对。逐项记录已有、待拉或超出本次业务范围。复用脚本的详情逻辑按待拉编号提取，逐条校验返回编号。连接方式、字段保真和底稿格式见[导出范例](examples/golden_demand_extraction.md)。
+4. **归档与验收**。沿用项目现有底稿目录和命名，新增缺失底稿并更新既有索引。完成条件为清单内每个编号均有处置结果，每个待拉编号恰有一份可定位的底稿，索引链接可达，项目门禁通过。汇报所用视图、门户总数及实际新增编号。拉取与归档流程只读取门户。
 
 #### 2B. 周度工时日历填报 (`timesheet-audit`)
 1. **凭据核对**：

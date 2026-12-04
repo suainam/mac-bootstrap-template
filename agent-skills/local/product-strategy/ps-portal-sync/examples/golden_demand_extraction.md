@@ -1,6 +1,6 @@
 # DevOps 原始需求标准化导出范例 (Golden Example: Demand Extraction)
 
-本范例展示如何使用 OMP eval `browser` + `tab.run` 从 DevOps 效能平台自动化提取需求及其关联工作项（Story），并输出为客观、克制的 `01_source_data/demand-<ID>-<所属板块>-<中文简称>.md` 原始底稿。
+本范例供 [DevOps 原始需求拉取](../SKILL.md#2a-拉取原始需求)使用，说明页面读回、字段保真和本地底稿结构。
 
 ---
 
@@ -14,16 +14,11 @@
 
 ---
 
-## 批量筛选与高速提取范式 (`xhr-api-first`)
+## 列表读回与详情提取
 
-当需要按模块/关键字（如“智能组货”、“缩铺”）批量拉取「数据智能」下所有活动需求（`待应答[3]`、`待排期[5]`、`排期中[11]`、`研发中[6]`）时：
-
-1. **执行 `scripts/extract_devops_demand.js` 捕获令牌与列表**：
-   - 在 `pmp.dslbuy.com` 微前端内自动读取当前默认视图全部行 `demandId` 并通过 XHR 拦截输出 `AUTH_B64`。
-2. **宿主环境直连 API 拉取完整详情**：
-   - 使用 `curl -s --noproxy '*' -H "Authorization: $AUTH" "https://devops-order.dslbuy.com/demand/manager/detail?demandId=<ID>"` 逐条或并发获取完整 JSON（避免浏览器 eval 沙箱的 4KB stdout 截断和 `require` 限制）。
-3. **HTML 富文本清洗与底稿渲染**：
-   - 将 `contentDescribe` 中的 `<p>`、`<ol>/<li>`、`<h3>`、`<a href>` 转换为纯净 Markdown，附上 `files[]` 中的 OSS 附件签名链接，按下方标准模板生成 `demand-<ID>-<所属板块>-<中文简称>.md`（`<所属板块>` 提炼自 `businessLineVo.lineName` 去除 `商品决策平台-` 前缀，如 `智能组货`、`智能选品`、`策略分析`；`<中文简称>` 剔除括号、斜杠与空格）与汇总索引 `demand-index-*.md`。
+- **常用视图**。旧脚本读取浏览器当前表格，运行前先按 2A 核对视图名和分页总数。列表嵌在 `pmp.dslbuy.com` iframe。若 BridgeClient 受跨域 frame 限制，在任务自建标签页中将该 iframe 当前地址作为顶层入口，等表格加载后重新核对选中视图。后续 BridgeClient 调用在第三个参数传 `tabId`。页面跳转地址可能携带登录参数，记录主机、视图名和总数即可。
+- **详情**。复用 [`extract_devops_demand.js`](../scripts/extract_devops_demand.js) 的页面内详情读取逻辑。读取只读接口 `demand/manager/detail` 时复用 PMP 登录上下文，工具结果只输出需求数据。会话凭据留在调用内存。批量响应过大时按编号分批，并核对返回集合与请求集合相等。
+- **底稿**。保留 `valueDescribe`、`contentDescribe`、`jiras[]` 和 `files[]` 中的真实字段。富文本可用 `pandoc -f html -t gfm --wrap=none` 转换，抽查正文、验收项和表格。附件保留文件名及稳定链接，临时签名链接对应的附件从关联门户原单取。缺失字段留空，状态沿用页面值。
 ---
 
 ## 标准结构参考

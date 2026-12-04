@@ -1,0 +1,96 @@
+# TUIOS Configuration File
+# Managed in template/multiplexer/tuios/config.toml.
+# install.sh symlinks it to ~/Library/Application Support/tuios/config.toml.
+# tuios watches this file; a save takes effect at once, with no restart.
+#
+# Ported from the herdr config (template/multiplexer/herder/config.toml):
+# leader ctrl+a, splits on \ and -, reload on r, nvim sidebar on e/o,
+# catppuccin theme, pane history across restarts.
+
+[startup]
+tiled = true
+daemon = true
+
+# ============================================================================
+# Keybindings
+# ============================================================================
+# tmux preset covers the herdr tmux-port bindings verbatim:
+#   prefix+r   reload config
+#   prefix+\   split vertical   (herdr: split_vertical)
+#   prefix+-   split horizontal (herdr: split_horizontal)
+# Keys the preset owns that we override below (equalize on e, next window on o)
+# stay reachable via the tuios menu: leader, then ctrl+t, then the key.
+[keybindings]
+# herdr used ctrl+a to keep tmux muscle memory; own leader wins over the preset.
+leader_key = "ctrl+a"
+preset = "tmux"
+
+# nvim sidebar plugin actions — same shape as herdr's [[keys.command]].
+# The preset's claims on e and o are released below in [keybindings.prefix_mode]
+# (written by `tuios keybinds unbind`) so these bindings take effect.
+[[keybindings.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.toggle"
+description = "nvim sidebar"
+
+[[keybindings.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "open file from agent output"
+
+# ============================================================================
+# Theme
+# ============================================================================
+[appearance]
+# Catppuccin Mocha, matching Ghostty and the herdr config.
+theme = "catppuccin_mocha"
+
+# Copy & paste: selection copies on release (herdr default behavior),
+# pasted images show a preview card at the cursor.
+copy_on_select = true
+paste_preview = true
+
+# Scrollback per pane.
+scrollback_lines = 10000
+show_cpu = true
+show_ram = true
+show_clock = true
+dock_compact = true
+
+# ============================================================================
+# Daemon
+# ============================================================================
+[daemon]
+# herdr experimental pane_history equivalent: history survives a restart.
+persist_scrollback = true
+log_level = "off"
+
+# ============================================================================
+# Plugins
+# ============================================================================
+# herdr-nvim sidebar. Source resolution order: tuios-managed install, else
+# herdr's registry (tuios reads herdr's plugins.json directly).
+[plugins]
+enabled = ["chmarax.herdr-nvim"]
+
+# Release the tmux preset's claims on e and o so the nvim sidebar command
+# keys above win (preset bindings otherwise take precedence). The preset's
+# original actions stay reachable via the tuios menu: leader, ctrl+t, then key.
+[keybindings.prefix_mode]
+prefix_explore = []
+prefix_next_window = []
+
+[appearance.sidebar.left]
+enabled = false
+
+[spotlight]
+enabled = false
+
+[tape]
+auto_review = true
+autorun = "ask"
+
+[screenshot]
+format = "png"

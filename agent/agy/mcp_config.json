@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gflow": {
+      "command": "gflow",
+      "args": ["mcp", "run"],
+      "env": {
+        "HTTPS_PROXY": "http://127.0.0.1:7897",
+        "GFLOW_CLI_BROWSER_PROXY": "http://127.0.0.1:7897"
+      }
+    }
+  }
+}

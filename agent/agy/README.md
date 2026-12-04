@@ -22,3 +22,30 @@ into `~/.gemini/antigravity-cli/settings.json`, and ensures `~/.gemini/antigravi
   - `gemini-api whoami`
   - `gemini-api models`
   - `gemini-api image "test icon" --dry-run`
+
+## `gflow-cli` (Google Flow MCP & CLI)
+
+- **CLI & Chromium install** (installs `gflow` / `flow` / `gflow-cli` to `~/.local/bin/`):
+  - `uv tool install gflow-cli`
+  - `PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright uv tool run --from gflow-cli playwright install chromium`
+- **Proxy & Auth** (browser processes read `GFLOW_CLI_BROWSER_PROXY` only and ignore `HTTPS_PROXY`; never commit profile dirs):
+  - Persist browser proxy in `~/Library/Application Support/gflow-cli/.env`:
+    `GFLOW_CLI_BROWSER_PROXY=http://127.0.0.1:7897`
+  - Interactive sign-in (uses real Chrome with an isolated `profile_*` dir, safe alongside existing Chrome windows):
+    `HTTPS_PROXY=http://127.0.0.1:7897 gflow auth login --browser chrome`
+- **MCP registration** (declared in `template/agent/agy/mcp_config.json` and merged into `~/.gemini/antigravity-cli/mcp_config.json` by `make agent-apply`; full mode `["mcp", "run"]`, or add `"--no-spend"` to disable `gflow_generate_image`, `gflow_generate_video`, `gflow_edit_video`, `gflow_extend_video`, and `gflow_upscale_video`):
+  ```json
+  "gflow": {
+    "command": "gflow",
+    "args": ["mcp", "run"],
+    "env": {
+      "HTTPS_PROXY": "http://127.0.0.1:7897",
+      "GFLOW_CLI_BROWSER_PROXY": "http://127.0.0.1:7897"
+    }
+  }
+  ```
+- **Verify**:
+  - `gflow --version`
+  - `gflow auth status`
+  - `gflow credits user`
+  - `gflow doctor`

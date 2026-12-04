@@ -145,9 +145,9 @@
             "manual_approval": true,
             "approved": true,
             "approved_by": "dsl",
-            "approved_at": "2026-11-10",
-            "approved_hash": "sha256:bec7dfb316329c31ad0289a3b8c6111b8d51a8aeb752f0d68d4ade715cc2adb0",
-            "reason": "Upgraded CLI 0.5.5→0.5.11: state/class/api components, table sort/filter, draft-file fix, internal-report rules; scripts audited"
+            "approved_at": "2026-12-02",
+            "approved_hash": "sha256:4d24ec13cfb503e043ce2b31369d16c12cc06e3805f51cd97f4bb844e6d8a8f6",
+            "reason": "Upgraded CLI 0.5.11→0.6.4 after static review; scoped share tokens to the canonical pages root and limited custom cleanup to generated pages"
           },
           "reason": "Official answer-me-with-html skill for visual one-page reports and diagrams"
         }
@@ -1906,10 +1906,8 @@
           "reason": "DevOps工时、WBS推进表同步与平台自动化协同 (全局基础能力)"
         },
         "dashenlin-ppt-polish": {
-          "scope": "project",
-          "projects": [
-            "product_strategy"
-          ],
+          "scope": "global",
+          "agents": ["claude", "codex", "opencode", "reasonix", "antigravity", "cross-agent"],
           "reason": "大参林汇报 PPT round-trip 逐页精修、claim-first/SMART/humanizer-zh 文案与视觉门禁工作流"
         },
         "full-stack-story-standardization": {

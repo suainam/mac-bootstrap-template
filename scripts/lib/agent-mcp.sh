@@ -149,7 +149,57 @@ fs.writeFileSync(path, JSON.stringify(cfg, null, 2) + "\n");
 
 configure_antigravity_mcp_file() {
   write_mcp_config antigravity "$ANTIGRAVITY_MCP_JSON"
-  echo "  Antigravity: mcp_config.json updated with CBM + context7"
+  local template_mcp="${BOOTSTRAP}/agent/agy/mcp_config.json"
+  local private_dir="${MAC_BOOTSTRAP_PRIVATE_DIR:-}"
+  if [ -z "$private_dir" ] && [ -d "${BOOTSTRAP}/../private" ]; then
+    private_dir="$(cd "${BOOTSTRAP}/../private" && pwd)"
+  fi
+  local private_mcp="${private_dir:+$private_dir/agent/agy/mcp_config.json}"
+
+  local cli_mcp_json="${HOME}/.gemini/antigravity-cli/mcp_config.json"
+  local targets=("$ANTIGRAVITY_MCP_JSON")
+  if [ -d "$(dirname "$cli_mcp_json")" ] && [ "$cli_mcp_json" != "$ANTIGRAVITY_MCP_JSON" ]; then
+    targets+=("$cli_mcp_json")
+  fi
+
+  local target
+  for target in "${targets[@]}"; do
+    AGY_TEMPLATE_MCP="$template_mcp" \
+    AGY_PRIVATE_MCP="$private_mcp" \
+    write_json_file "$target" '
+const { execFileSync } = require("child_process");
+const readJson = (p) => {
+  if (!p || !fs.existsSync(p)) return null;
+  const raw = fs.readFileSync(p, "utf8").trim();
+  return raw ? JSON.parse(raw) : {};
+};
+const resolveCmd = (cmd) => {
+  if (!cmd || cmd.includes("/")) return cmd;
+  const localBin = process.env.HOME + "/.local/bin/" + cmd;
+  if (fs.existsSync(localBin)) return localBin;
+  try {
+    return execFileSync("which", [cmd], { encoding: "utf8" }).trim() || cmd;
+  } catch {
+    return cmd;
+  }
+};
+
+let cfg = readJson(path) || {};
+cfg.mcpServers = cfg.mcpServers && typeof cfg.mcpServers === "object" ? cfg.mcpServers : {};
+for (const layerPath of [process.env.AGY_TEMPLATE_MCP, process.env.AGY_PRIVATE_MCP]) {
+  const layer = readJson(layerPath);
+  if (layer && layer.mcpServers && typeof layer.mcpServers === "object") {
+    for (const [name, spec] of Object.entries(layer.mcpServers)) {
+      const next = Object.assign({}, spec);
+      if (typeof next.command === "string") next.command = resolveCmd(next.command);
+      cfg.mcpServers[name] = next;
+    }
+  }
+}
+fs.writeFileSync(path, JSON.stringify(cfg, null, 2) + "\n");
+'
+  done
+  echo "  Antigravity: mcp_config.json updated with CBM + context7 + agy/mcp_config.json"
 }
 
 configure_all_mcp() {
