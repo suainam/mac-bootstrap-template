@@ -58,8 +58,8 @@ ensure_agent_dirs() {
 }
 
 configure_global_instruction_links() {
-  write_managed_symlink "$RULES_FILE" "$GLOBAL_GEMINI"
-  echo "  LINK  $GLOBAL_GEMINI → $RULES_FILE"
+  run "${PYTHON_BIN:-python3}" "$BOOTSTRAP/scripts/agent-instructions.py" render \
+    --host agy --target "$GLOBAL_GEMINI" --rules "$RULES_FILE"
   local omp_agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}"
   if [ -n "${PI_CODING_AGENT_DIR:-}" ] || [ -d "$omp_agent_dir" ] || have omp; then
     write_managed_symlink "$RULES_FILE" "$omp_agent_dir/AGENTS.md"

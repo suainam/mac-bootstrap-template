@@ -208,7 +208,7 @@ Remote OAuth authorization is runtime readiness, not desired-state drift.
 | **Caveman** | ✅ plugin+ultra | ✅ skills+hooks | ❌ V2 plugin not yet managed | ✅ skill file | ✅ skill file |
 | **Context-mode** | ✅ plugin | ✅ hooks | ✅ MCP only; V1 plugin blocked | ❌ | ❌ | ❌ |
 | **CBM** | ✅ MCP | ✅ MCP in config.toml | ✅ MCP | ✅ `mcp.json` | ✅ MCP server | ✅ `mcp_config.json` |
-| **Global rules** | ✅ AGENTS.md + CLAUDE.md symlink | ✅ embedded AGENTS.md | ✅ inline embedded | ✅ AGENTS.md symlink | ❌ | ✅ GEMINI.md symlink |
+| **Global rules** | ✅ AGENTS.md + CLAUDE.md symlink | ✅ embedded AGENTS.md | ✅ inline embedded | ✅ AGENTS.md symlink | ❌ | ✅ generated GEMINI.md |
 ---
 Pi 列描述旧安装兼容层；`omp` 是当前默认 CLI，使用相同 `AGENTS.md` 内容并通过原生配置目录 (`~/.omp/agent/AGENTS.md`) 软链接接入；Reasonix 暂不单独分发全局规则。所有仓库级/工作区指令（如各 repo 的 `AGENTS.md`/`CLAUDE.md`）由各仓库自行管理，安装脚本不生成任何工作区副本。
 

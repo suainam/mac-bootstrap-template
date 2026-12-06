@@ -32,6 +32,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import glob
 import json
 import os
@@ -173,6 +174,34 @@ def write_atomic(path: Path, entry: dict[str, Any]) -> None:
         raise
 
 
+def process_entry(
+    path: Path, server: str, proxy: str | None, dry_run: bool
+) -> tuple[int, int, int, int]:
+    """Retarget and optionally deliver one spool entry. Returns (stale, delivered, kept, unreachable)."""
+    try:
+        entry = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return (0, 0, 0, 0)  # torn or foreign file; leave it alone
+    if not isinstance(entry, dict):
+        return (0, 0, 0, 0)
+    entry, was_stale = retarget(entry, server)
+    stale = 1 if was_stale else 0
+    if was_stale and not dry_run:
+        write_atomic(path, entry)
+    if dry_run:
+        return (stale, 0, 0, 0)
+    status = deliver(entry, proxy)
+    if 200 <= status < 300:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        return (stale, 1, 0, 0)
+    if status == 0:
+        return (stale, 0, 0, 1)
+    return (stale, 0, 1, 0)  # includes 4xx on purpose: never drop on rejection
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Rewrite and deliver ai-memory spool entries to the canonical endpoint.")
     ap.add_argument("--data-dir", action="append", default=[], help="data dir whose hook-spool to process (repeatable)")
@@ -180,40 +209,32 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="report only; rewrite and deliver nothing")
     ap.add_argument("--json", action="store_true", help="machine-readable report")
     ap.add_argument("--quiet", action="store_true", help="suppress the human summary")
+    ap.add_argument("--workers", type=int, default=16, help="concurrent delivery workers (default: 16)")
     args = ap.parse_args()
 
     server = (args.server or canonical_server()).rstrip("/")
     proxy = proxy_url()
     dirs = spool_dirs(args.data_dir)
+    workers = max(1, args.workers)
 
+    paths = [Path(name) for spool in dirs for name in sorted(glob.glob(str(spool / "*.json")))]
     stale = delivered = kept = unreachable = 0
-    for spool in dirs:
-        for name in sorted(glob.glob(str(spool / "*.json"))):
-            path = Path(name)
-            try:
-                entry = json.loads(path.read_text())
-            except (OSError, ValueError):
-                continue  # torn or foreign file; leave it alone
-            if not isinstance(entry, dict):
-                continue
-            entry, was_stale = retarget(entry, server)
-            if was_stale:
-                stale += 1
-                if not args.dry_run:
-                    write_atomic(path, entry)
-            if args.dry_run:
-                continue
-            status = deliver(entry, proxy)
-            if 200 <= status < 300:
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
-                delivered += 1
-            elif status == 0:
-                unreachable += 1
-            else:
-                kept += 1  # includes 4xx on purpose: never drop on rejection
+    if args.dry_run or workers == 1 or len(paths) <= 1:
+        results = (process_entry(p, server, proxy, args.dry_run) for p in paths)
+        for s, d, k, u in results:
+            stale += s
+            delivered += d
+            kept += k
+            unreachable += u
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            for s, d, k, u in pool.map(
+                lambda p: process_entry(p, server, proxy, False), paths
+            ):
+                stale += s
+                delivered += d
+                kept += k
+                unreachable += u
 
     remaining = sum(len(glob.glob(str(d / "*.json"))) for d in dirs)
     report = {
