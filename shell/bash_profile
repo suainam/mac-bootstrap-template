@@ -3,3 +3,6 @@ if [ -z "$ZSH_VERSION" ] && [ -z "$AUTO_SWITCHED_TO_ZSH" ] && command -v zsh &>/
     exec zsh
 fi
 . "$HOME/.cargo/env"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

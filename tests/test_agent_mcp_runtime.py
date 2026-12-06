@@ -39,6 +39,7 @@ def test_desired_servers_has_one_normalized_catalog():
     assert list(servers) == [
         "codebase-memory-mcp",
         "context7",
+        "gflow",
     ]
     assert servers["context7"].command == "npx"
     assert servers["context7"].args == ("-y", "@upstash/context7-mcp")
@@ -46,6 +47,9 @@ def test_desired_servers_has_one_normalized_catalog():
         "/repo/scripts/context7-mcp-bridge.py"
     )
     assert servers["context7"].host_args["codex"] == ()
+    assert servers["gflow"].command == "gflow"
+    assert servers["gflow"].args == ("mcp", "run")
+    assert servers["gflow"].hosts == ("antigravity",)
     assert servers["codebase-memory-mcp"].tool_approvals == (
         "search_graph",
         "trace_path",
@@ -65,6 +69,28 @@ def test_desired_servers_has_one_normalized_catalog():
         "get_file_outline",
         "delete_project",
     )
+
+
+def test_antigravity_gflow_mcp_propagates_proxy_env():
+    desired = runtime.desired_servers(inputs(http_proxy="http://127.0.0.1:7897"))
+    antigravity = runtime.render_json_config("antigravity", {}, desired)
+    assert antigravity["mcpServers"]["gflow"] == {
+        "command": "gflow",
+        "args": ["mcp", "run"],
+        "env": {
+            "GFLOW_CLI_BROWSER_PROXY": "http://127.0.0.1:7897",
+            "HTTP_PROXY": "http://127.0.0.1:7897",
+            "HTTPS_PROXY": "http://127.0.0.1:7897",
+            "http_proxy": "http://127.0.0.1:7897",
+            "https_proxy": "http://127.0.0.1:7897",
+            "ALL_PROXY": "http://127.0.0.1:7897",
+            "all_proxy": "http://127.0.0.1:7897",
+            "NO_PROXY": "localhost,127.0.0.1,::1",
+            "no_proxy": "localhost,127.0.0.1,::1",
+        },
+    }
+    claude = runtime.render_json_config("claude", {}, desired)
+    assert "gflow" not in claude["mcpServers"]
 
 
 def test_devspace_is_not_an_agent_mcp_server():
@@ -260,6 +286,7 @@ def test_managed_server_names_are_agent_owned():
     assert runtime.managed_server_names() == (
         "codebase-memory-mcp",
         "context7",
+        "gflow",
     )
 
 
@@ -351,6 +378,16 @@ def test_policy_disables_optional_codex_servers_and_renders_profiles(tmp_path):
     )
     assert desired["codebase-memory-mcp"].enabled is True
     assert desired["context7"].enabled is False
+
+
+def test_default_codex_policy_does_not_start_context_mode():
+    policy = runtime.load_mcp_policy(ROOT / "agent" / "mcp-policy.json")
+    desired = runtime.apply_default_policy(runtime.desired_servers(inputs()), policy)
+    rendered = runtime.parse_codex_toml(runtime.render_codex_toml(desired))
+
+    assert "context-mode" not in rendered["mcp_servers"]
+    assert rendered["mcp_servers"]["codebase-memory-mcp"]["enabled"] is True
+    assert rendered["mcp_servers"]["context7"]["enabled"] is False
 
 
 def test_policy_rejects_unknown_managed_server(tmp_path):

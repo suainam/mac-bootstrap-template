@@ -260,3 +260,6 @@ EOF
 
 # Created by `pipx` on 2026-07-11 03:33:14
 export PATH="$PATH:${HOME}/.local/bin"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
