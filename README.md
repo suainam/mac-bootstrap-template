@@ -111,6 +111,14 @@ deterministic palette. Verify the rendered configuration with:
 herdr config check
 ```
 
+Rex keybindings live in `multiplexer/rex/`. Install or reload them with:
+
+```bash
+make rex-config
+```
+
+In Rex for Mac, enable **Copy on Selection** in **Settings > Terminal > Selection**
+to copy text as you select it.
 
 Reusable Obsidian vault config lives in `editors/obsidian/`. Install it into a
 vault explicitly:

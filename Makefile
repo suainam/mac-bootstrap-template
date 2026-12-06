@@ -446,6 +446,11 @@ obsidian-kit:
 ghostty-font-repair:
 	./terminals/ghostty/repair-fonts.sh
 
+## 1.28 Common | rex-config | Link and load the tracked Rex configuration
+.PHONY: rex-config
+rex-config:
+	./multiplexer/rex/install.sh
+
 .PHONY: tern-sync tern-capture tern-status
 tern-sync:
 	./terminals/tern/install.sh sync $(if $(filter 1,$(FORCE)),--force,)
