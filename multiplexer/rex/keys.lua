@@ -27,6 +27,59 @@ rex.action {
     end,
 }
 rex.bind("ctrl+a>n", "cycle_tab")
+local terminal = "com.superlogical.terminal"
+
+local function current_directory()
+    local reported = rex.block.call(terminal, "pwd", {})
+    local path = reported and reported.pwd
+    if not path or path == "" then
+        local process = rex.block.call(terminal, "process", {})
+        path = process and process.foreground and process.foreground.cwd
+    end
+    if not path or path == "" then
+        error("Rex could not determine the current block's working directory", 0)
+    end
+    path = path:gsub("^file://[^/]*", "")
+    path = path:gsub("%%(%x%x)", function(hex)
+        return string.char(tonumber(hex, 16))
+    end)
+    return path
+end
+
+local function open_in_split(ctx, label, initial_input)
+    local _, err = rex.session.new_split {
+        anchor_id = ctx.block_id,
+        direction = "horizontal",
+        side = "after",
+        focus = true,
+        layout = rex.layout.block {
+            flavor = terminal .. ".shell",
+            options = {
+                cwd = current_directory(),
+                initial_input = initial_input,
+            },
+            label = label,
+        },
+    }
+    if err then error(err, 0) end
+end
+
+rex.action {
+    name = "open_yazi_split",
+    title = "Open Yazi in Split",
+    run = function(ctx)
+        open_in_split(ctx, "yazi", "yazi\n")
+    end,
+}
+rex.action {
+    name = "open_nvim_split",
+    title = "Open Neovim in Split",
+    run = function(ctx)
+        open_in_split(ctx, "nvim", "nvim .\n")
+    end,
+}
+rex.bind("ctrl+a>y", "open_yazi_split")
+rex.bind("ctrl+a>e", "open_nvim_split")
 rex.bind("ctrl+a>p", "cycle_tab", { previous = true })
 rex.bind("ctrl+a>g", "pane.go_to")
 rex.bind("ctrl+a>z", "pane.zoom")
