@@ -26,6 +26,19 @@ make bootstrap              # 首次或整体配置
 ./scripts/brew-bundle.sh install   # 仅同步包
 ```
 
+### 设置 WPS Office 为表格默认应用（可选）
+
+模板包含 `duti`。在已安装 WPS Office 的 Mac 上运行以下脚本，将 `.xlsx`、`.csv`、`.xls` 的 macOS 默认打开应用设为 WPS：
+
+```bash
+./scripts/set-wps-default.sh
+duti -x xlsx
+duti -x csv
+duti -x xls
+```
+
+脚本不会安装 WPS Office；它只更新这三类文件的默认处理器。
+
 ### 移除软件
 
 1. 从对应的 `Brewfile` 中删除条目。
