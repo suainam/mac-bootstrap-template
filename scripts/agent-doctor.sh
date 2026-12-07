@@ -447,7 +447,13 @@ echo ""
 
 echo "--- Global Instructions & Antigravity ---"
 if command -v agy >/dev/null 2>&1 || [ -e "$GLOBAL_GEMINI" ] || [ -L "$GLOBAL_GEMINI" ]; then
-  check_symlink "global GEMINI.md → canonical AGENTS.md" "$GLOBAL_GEMINI" "$BOOTSTRAP/agent/rules/AGENTS.md"
+  if [ ! -L "$GLOBAL_GEMINI" ] && "$PYTHON_BIN" "$BOOTSTRAP/scripts/agent-instructions.py" verify \
+      --host agy --target "$GLOBAL_GEMINI" --rules "$BOOTSTRAP/agent/rules/AGENTS.md"; then
+    echo "  OK   global GEMINI.md managed rules"
+  else
+    echo "  MISS global GEMINI.md managed rules"
+    ERRORS=$((ERRORS + 1))
+  fi
 else
   echo "  SKIP Antigravity global instructions (not installed)"
 fi

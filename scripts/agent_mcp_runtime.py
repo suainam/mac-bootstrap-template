@@ -18,6 +18,7 @@ from typing import Any, Callable, Mapping
 MANAGED_NAMES = (
     "codebase-memory-mcp",
     "context7",
+    "gflow",
 )
 RETIRED_ALIASES = (
     "context-mode",
@@ -147,6 +148,21 @@ def desired_servers(inputs: RuntimeInputs) -> dict[str, ServerSpec]:
             "no_proxy": inputs.no_proxy,
         }
 
+    gflow_env: dict[str, str] = {}
+    gflow_proxy = inputs.https_proxy or inputs.http_proxy or inputs.all_proxy
+    if gflow_proxy:
+        gflow_env = {
+            "GFLOW_CLI_BROWSER_PROXY": gflow_proxy,
+            "HTTP_PROXY": inputs.http_proxy or gflow_proxy,
+            "HTTPS_PROXY": gflow_proxy,
+            "http_proxy": inputs.http_proxy or gflow_proxy,
+            "https_proxy": gflow_proxy,
+            "ALL_PROXY": inputs.all_proxy or gflow_proxy,
+            "all_proxy": inputs.all_proxy or gflow_proxy,
+            "NO_PROXY": inputs.no_proxy,
+            "no_proxy": inputs.no_proxy,
+        }
+
     servers = {
         "codebase-memory-mcp": ServerSpec(
             "codebase-memory-mcp",
@@ -164,6 +180,14 @@ def desired_servers(inputs: RuntimeInputs) -> dict[str, ServerSpec]:
             },
             host_args={"codex": ()},
             env=context7_env,
+        ),
+        "gflow": ServerSpec(
+            "gflow",
+            "local",
+            command="gflow",
+            args=("mcp", "run"),
+            env=gflow_env,
+            hosts=("antigravity",),
         ),
     }
     return servers

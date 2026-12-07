@@ -6,3 +6,6 @@ export PATH="$PATH:${HOME}/.local/bin"
 
 # macOS path_helper runs after zshenv; restore the managed CLI precedence.
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

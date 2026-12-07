@@ -56,7 +56,7 @@ def test_agent_doctor_checks_global_instruction_symlinks():
     content = read_template("scripts", "agent-doctor.sh")
     assert 'check_symlink "AGENTS.md" "$CLAUDE_AGENTS_MD"' in content
     assert 'check_symlink "CLAUDE.md → AGENTS.md" "$CLAUDE_MD"' in content
-    assert 'check_symlink "global GEMINI.md → canonical AGENTS.md" "$GLOBAL_GEMINI"' in content
+    assert '--host agy --target "$GLOBAL_GEMINI"' in content
     assert 'check_symlink "OMP AGENTS.md" "$OMP_AGENT_DIR/AGENTS.md"' in content
 
 def test_check_python_syntax_parses_files():
