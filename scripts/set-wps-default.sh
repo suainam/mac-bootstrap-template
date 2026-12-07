@@ -15,7 +15,7 @@ if ! mdfind "kMDItemCFBundleIdentifier == '$WPS_BUNDLE_ID'" | grep -q .; then
 fi
 
 echo "Setting WPS Office as default for xlsx, csv, xls file types..."
-"$DUTI" "$WPS_BUNDLE_ID" org.openxmlformats.spreadsheetml.sheet all
-"$DUTI" "$WPS_BUNDLE_ID" public.comma-separated-values-text all
-"$DUTI" "$WPS_BUNDLE_ID" com.microsoft.excel.xls all
+"$DUTI" -s "$WPS_BUNDLE_ID" org.openxmlformats.spreadsheetml.sheet all
+"$DUTI" -s "$WPS_BUNDLE_ID" public.comma-separated-values-text all
+"$DUTI" -s "$WPS_BUNDLE_ID" com.microsoft.excel.xls all
 echo "WPS Office is now the default spreadsheet application."
