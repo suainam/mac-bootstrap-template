@@ -139,6 +139,9 @@ fi
 echo "=== Install from Brewfile ==="
 "$DIR/scripts/brew-bundle.sh"
 
+echo "=== Configure Worktrunk ==="
+"$DIR/workspace/worktrunk/install.sh"
+
 echo "=== Provision template Python environment ==="
 "$DIR/scripts/setup-python-venv.sh"
 

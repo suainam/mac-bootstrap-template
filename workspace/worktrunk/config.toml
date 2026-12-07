@@ -1,0 +1,3 @@
+# Portable Worktrunk user defaults.
+# Machine-specific project selectors belong in the private overlay.
+worktree-path = "~/work/projects/.worktrees/{{ repo }}/{{ branch | sanitize }}"

@@ -451,6 +451,11 @@ ghostty-font-repair:
 rex-config:
 	./multiplexer/rex/install.sh
 
+## 1.29 Common | worktrunk-config | Link the Worktrunk user config
+.PHONY: worktrunk-config
+worktrunk-config:
+	./workspace/worktrunk/install.sh
+
 .PHONY: tern-sync tern-capture tern-status
 tern-sync:
 	./terminals/tern/install.sh sync $(if $(filter 1,$(FORCE)),--force,)
