@@ -20,6 +20,15 @@ Touch only what you must. Clean up only your own mess.
 Don't "improve" adjacent code, comments, or formatting.
 Don't refactor what isn't broken. Match existing style.
 
+### Git worktrees
+For routine Git worktree creation, switching, listing, and removal, prefer
+Worktrunk (`wt switch`, `wt list`, `wt remove`) when it is installed and
+configured for the repository. Check for required `.worktreeinclude` files and
+setup hooks; use the repository's documented wrapper or verify matching
+Worktrunk hooks before relying on `wt` alone. Treat a parent repository and each
+submodule as separate Git repositories: manage their worktrees separately, and
+update the parent gitlink after the submodule commit is available from its remote.
+
 ### Rule 3 — Goal-Driven Execution
 Define success criteria. Loop until verified.
 Follow required procedures; use evidence to decide when the outcome is complete.
