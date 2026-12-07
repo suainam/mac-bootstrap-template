@@ -14,7 +14,7 @@ if [[ -n "${REX_CONFIG:-}" ]]; then
 fi
 
 mkdir -p "$CONFIG_DIR"
-for file in init.lua keys.lua; do
+for file in init.lua keys.lua theme.lua; do
     target="$CONFIG_DIR/$file"
     if [[ -e "$target" && ! -L "$target" ]]; then
         echo "Refusing to replace non-symlink config: $target" >&2
@@ -24,6 +24,7 @@ done
 
 ln -sfn "$DIR/init.lua" "$CONFIG_DIR/init.lua"
 ln -sfn "$DIR/keys.lua" "$CONFIG_DIR/keys.lua"
+ln -sfn "$DIR/theme.lua" "$CONFIG_DIR/theme.lua"
 
 rex config check "$CONFIG_DIR/init.lua"
 rex config reload
