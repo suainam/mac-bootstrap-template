@@ -25,11 +25,15 @@ description: Design analytics RFCs, SQL and table contracts, checkpoint pipeline
 
 ### 3. 编写方案与 SQL
 
-按 [RFC 模板](templates/rfc_technical_design_template.md) 与 [SQL 模板](templates/sql_solution_template.sql) 输出。读取 [ODPS 规约](references/ODPS_OPTIMIZATION_RULES.md)；复杂多阶段任务表间用开发库 checkpoint，表内用局部 CTE。库名、快照和版本参数化；增补候选前置核对仓店在营与履约状态。除法显式处理零分母。
+按 [RFC 模板](templates/rfc_technical_design_template.md) 与 [SQL 模板](templates/sql_solution_template.sql) 输出，并读取 [ODPS 规约](references/ODPS_OPTIMIZATION_RULES.md)。库名、快照和版本参数化；分析范围（门店、商品、期间）固定在 SQL 常量或范围表中。增补候选前置核对仓店在营与履约状态。除法显式处理零分母。
+
+**明细下钻与交付**：取数、关联和口径计算集中在独立 `.sql`，用一次执行输出约定粒度的完整明细。Python 读取 SQL 文件或结果表，负责执行、核验、汇总和交付，不在代码里拼接业务 SQL 或筛选清单。
+
+**明细复用**：先查 `dsl_analysis` 是否已有符合契约的明细表。需要新增时，按需求规范在 `dsl_analysis` 物化中间表，表名携带专题与需求编号（如 `analysis_<topic>_<demand_id>_<entity>_df`），并记录粒度、主键、字段口径、分区或版本及保留期限。调试断点按 [检查点规范](references/MAXCOMPUTE_MULTI_STAGE_CHECKPOINT_SPEC.md) 写开发库；目标库受权限或项目约束时，在方案中记录实际落表位置及原因。
 
 配置变更：设计完整列序的新增/保留/停用差异、写入方式、快照恢复及并发基线复核；新增维度同步 DDL、全部配置行、消费 SQL、调用方和示例。业务常量留在专题真源。
 
-完成标准：方案含数据流、字段契约、可审阅差异及恢复办法；SQL 静态扫描 `scripts/odps_sql_linter.py` 为 0 errors，执行可行性另列证据。
+完成标准：方案含数据流、字段契约、可审阅差异及恢复办法；独立 SQL 可生成完整明细，结果主键唯一、样本范围对齐，下游按表名和分区或版本直接复用；SQL 静态扫描 `scripts/odps_sql_linter.py` 为 0 errors，执行可行性另列证据。
 
 ### 4. 定义执行门禁
 

@@ -1,6 +1,6 @@
 ---
 name: analytics-result-delivery
-description: Deliver analytics as Markdown and HTML, formatted workbooks or Sankey reports; publish authorized Wiki, WBS, timesheet and performance updates.
+description: Deliver analytics as Markdown and HTML plus authorized non-Excel assets; publish authorized Wiki, WBS, timesheet and performance updates.
 ---
 
 # 阶段五：结果交付
@@ -23,13 +23,13 @@ description: Deliver analytics as Markdown and HTML, formatted workbooks or Sank
 
 完成标准：两份文件均可打开，数字、口径、链接一致，HTML 实际渲染检查通过。
 
-### 3. 生成任务所需附加资产
+### 3. 生成任务所需非 Excel 附加资产
 
-- Excel：汇总、明细、口径分层；深蓝白字表头、冻结表头、中文列名、列宽、千分位及百分比格式。按 [导出样例](examples/02_export_excel_with_dedup.py) 核对去重语义；逐 Sheet 回读行数金额。
+Excel 工作簿在阶段四生成，本阶段只按路径引用并回读，不在本阶段写入或重新生成。
 - 桑基：读 [样式契约](references/sankey_style_contract.md) 和 [文案模板](references/sankey_wording_templates.md)，使用 `scripts/sankey_engine.py`；核验八类流向及 Ledger 守恒，图元与清单联动按样式契约验收。
 - 跨年月份：读 [月份规则](references/CIRCULAR_SEASON_PARSER.md)，调用 `scripts/format_circular_months.py`。
 
-完成标准：所选资产完成内容回读与视觉检查，证据随报告提供。
+完成标准：所选非 Excel 资产完成内容回读与视觉检查；阶段四 Excel 路径已回读，证据随报告提供。
 
 ### 4. 核验发布实体与索引
 
