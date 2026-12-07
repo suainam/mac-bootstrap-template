@@ -7,6 +7,7 @@ tap "can1357/tap"
 # ========== CLI 核心 ==========
 brew "git"
 brew "worktrunk"
+brew "duti"
 brew "curl"
 brew "jq"
 brew "tree"
