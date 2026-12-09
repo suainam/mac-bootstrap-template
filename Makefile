@@ -21,8 +21,10 @@ DISPATCH_SOURCE ?= $(HOME)/.local/src/Dispatch
  	omp-extensions dispatch-install dispatch-upgrade dispatch-status dispatch-doctor dispatch-uninstall \
 	render-configs private-sync privacy-audit privacy-audit-history export-public publish-public \
 	theme-switch theme-list proxy-on proxy-off cold-start obsidian-kit ghostty-font-repair \
-	external-tools devspace-check devspace-run devspace-doctor devspace-tunnel \
-	devspace-home-push devspace-home-pull \
+external-tools devspace-check devspace-run devspace-doctor devspace-tunnel devspace-update \
+devspace-home-push devspace-home-pull \
+gembridge-install gembridge-upgrade gembridge-doctor gembridge-status gembridge-stop gembridge-restart \
+gembridge-service-install gembridge-service-uninstall gembridge-service-status \
 	quality-gate-pre-commit quality-gate-pre-push quality-gate-doctor \
 	quality-gate-hook-inventory quality-gate-hook-install quality-gate-hook-uninstall quality-gate-hook-doctor \
 	devspace-install-agent devspace-unload-agent devspace-status devspace-logs devspace-restart \
@@ -227,6 +229,47 @@ devspace-logs:
 ## 4.47 Agent | devspace-restart | Restart DevSpace LaunchAgents
 devspace-restart:
 	./scripts/install-devspace-agents.sh restart
+
+## 4.48 Agent | devspace-update | Update DevSpace using the compatible Node 22 runtime
+devspace-update:
+	./scripts/devspace-local.sh update
+
+## 4.49 Agent | gembridge-install | Install GemBridge CLI
+gembridge-install:
+	./scripts/install-gembridge.sh
+
+## 4.50 Agent | gembridge-upgrade | Upgrade GemBridge CLI
+gembridge-upgrade:
+	./scripts/install-gembridge.sh --force
+
+## 4.51 Agent | gembridge-doctor | Check GemBridge local and configured public endpoints
+gembridge-doctor:
+	gembridge doctor --live
+
+## 4.52 Agent | gembridge-status | Show GemBridge gateway status
+gembridge-status:
+	gembridge status
+
+## 4.53 Agent | gembridge-stop | Stop GemBridge gateway process tree
+gembridge-stop:
+	gembridge stop
+
+## 4.54 Agent | gembridge-restart | Restart GemBridge gateway process tree
+gembridge-restart:
+	gembridge restart
+
+## 4.55 Agent | gembridge-service-install | Install GemBridge OS background service
+gembridge-service-install:
+	gembridge service install
+
+## 4.56 Agent | gembridge-service-uninstall | Remove GemBridge OS background service
+gembridge-service-uninstall:
+	gembridge service uninstall
+
+## 4.57 Agent | gembridge-service-status | Show GemBridge OS background service status
+gembridge-service-status:
+	gembridge service status
+
 
 ## 1.17 Common | proxy-on | Configure npm + git to use the shell proxy values
 proxy-on:
