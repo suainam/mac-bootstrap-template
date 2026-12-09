@@ -148,7 +148,6 @@ fs.writeFileSync(path, JSON.stringify(cfg, null, 2) + "\n");
 }
 
 configure_antigravity_mcp_file() {
-  write_mcp_config antigravity "$ANTIGRAVITY_MCP_JSON"
   local template_mcp="${BOOTSTRAP}/agent/agy/mcp_config.json"
   local private_dir="${MAC_BOOTSTRAP_PRIVATE_DIR:-}"
   if [ -z "$private_dir" ] && [ -d "${BOOTSTRAP}/../private" ]; then
@@ -164,6 +163,7 @@ configure_antigravity_mcp_file() {
 
   local target
   for target in "${targets[@]}"; do
+    write_mcp_config antigravity "$target" || return
     AGY_TEMPLATE_MCP="$template_mcp" \
     AGY_PRIVATE_MCP="$private_mcp" \
     write_json_file "$target" '
@@ -190,11 +190,16 @@ for (const layerPath of [process.env.AGY_TEMPLATE_MCP, process.env.AGY_PRIVATE_M
   const layer = readJson(layerPath);
   if (layer && layer.mcpServers && typeof layer.mcpServers === "object") {
     for (const [name, spec] of Object.entries(layer.mcpServers)) {
+      if (name === "gflow") continue; // Managed by agent_mcp_runtime.py.
       const next = Object.assign({}, spec);
       if (typeof next.command === "string") next.command = resolveCmd(next.command);
       cfg.mcpServers[name] = next;
     }
   }
+}
+const cuaBin = process.env.HOME + "/.local/bin/cua-driver";
+if (fs.existsSync(cuaBin) && !cfg.mcpServers["cua-driver"]) {
+  cfg.mcpServers["cua-driver"] = { command: cuaBin, args: ["mcp"] };
 }
 fs.writeFileSync(path, JSON.stringify(cfg, null, 2) + "\n");
 '

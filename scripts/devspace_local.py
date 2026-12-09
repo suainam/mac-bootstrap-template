@@ -486,6 +486,22 @@ def cmd_install(args: argparse.Namespace) -> int:
             subprocess.run(command, check=True)
     return 0
 
+def cmd_update(args: argparse.Namespace) -> int:
+    config = load_devspace_config(repo_root=args.repo_root, config_path=args.config)
+    errors = ensure_valid_config(config)
+    if errors:
+        print_errors(errors)
+        return 1
+    bins = resolve_binaries(config)
+    if not bins.node or not bins.npm:
+        print_errors(["compatible node@22 and npm are required to update DevSpace"])
+        return 1
+    command = [bins.npm, "install", "-g", "@waishnav/devspace@latest"]
+    print("+", " ".join(command))
+    if args.dry_run:
+        return 0
+    return subprocess.run(command, check=False, env=build_devspace_env()).returncode
+
 
 def cmd_run(args: argparse.Namespace) -> int:
     config = load_devspace_config(repo_root=args.repo_root, config_path=args.config)
@@ -578,11 +594,16 @@ def cmd_tunnel_run(args: argparse.Namespace) -> int:
     if not config.cloudflare_tunnel_token:
         print("ERROR: exposure.cloudflare_tunnel_token is missing", file=sys.stderr)
         return 1
-    command = ["cloudflared", "tunnel", "run", "--protocol", "http2", "--token", config.cloudflare_tunnel_token]
-    print("+ cloudflared tunnel run --protocol http2 --token <redacted>", flush=True)
+    command = ["cloudflared", "tunnel", "run", "--protocol", "quic", "--token", config.cloudflare_tunnel_token]
+    print("+ cloudflared tunnel run --protocol quic --token <redacted>", flush=True)
     if args.dry_run:
         return 0
-    return subprocess.run(command, check=False).returncode
+    env = dict(os.environ)
+    for key in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy"):
+        env.pop(key, None)
+    env["NO_PROXY"] = "*"
+    env["no_proxy"] = "*"
+    return subprocess.run(command, check=False, env=env).returncode
 
 
 def cmd_home_push(args: argparse.Namespace) -> int:
@@ -642,6 +663,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("print-config").set_defaults(func=cmd_print_config)
     sub.add_parser("check").set_defaults(func=cmd_check)
     sub.add_parser("install").set_defaults(func=cmd_install)
+    sub.add_parser("update").set_defaults(func=cmd_update)
     sub.add_parser("run").set_defaults(func=cmd_run)
     sub.add_parser("doctor").set_defaults(func=cmd_doctor)
     sub.add_parser("tunnel-run").set_defaults(func=cmd_tunnel_run)

@@ -20,6 +20,12 @@
       "target": "~/.local/bin/gemini-api",
       "installer": "scripts/install-gemini-api.sh",
       "description": "Google Gemini API CLI"
+    },
+    {
+      "name": "gembridge",
+      "target": "~/.local/bin/gembridge",
+      "installer": "scripts/install-gembridge.sh",
+      "description": "Local remote MCP server and async task gateway"
     }
   ],
   "external_apps": []

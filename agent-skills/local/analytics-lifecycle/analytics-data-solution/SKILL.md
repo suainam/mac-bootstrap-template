@@ -27,9 +27,9 @@ description: Design analytics RFCs, SQL and table contracts, checkpoint pipeline
 
 按 [RFC 模板](templates/rfc_technical_design_template.md) 与 [SQL 模板](templates/sql_solution_template.sql) 输出，并读取 [ODPS 规约](references/ODPS_OPTIMIZATION_RULES.md)。库名、快照和版本参数化；分析范围（门店、商品、期间）固定在 SQL 常量或范围表中。增补候选前置核对仓店在营与履约状态。除法显式处理零分母。
 
-**明细下钻与交付**：取数、关联和口径计算集中在独立 `.sql`，用一次执行输出约定粒度的完整明细。Python 读取 SQL 文件或结果表，负责执行、核验、汇总和交付，不在代码里拼接业务 SQL 或筛选清单。
+**生成与导出分离**：阶段三先定稿独立生成 SQL，将业务筛选、关联、派生指标和明细列序写入 SQL；阶段四先执行生成任务并验收结果表，再单独运行导出任务。导出只读已验收的表或 Parquet，负责序列化、表头展示和回读，不补关联、不计算业务指标。需同时交付 Parquet 和 Excel 时，先从表直出并核验 Parquet，再由同一 Parquet 转换 Excel；重导不重算。
 
-**明细复用**：先查 `dsl_analysis` 是否已有符合契约的明细表。需要新增时，按需求规范在 `dsl_analysis` 物化中间表，表名携带专题与需求编号（如 `analysis_<topic>_<demand_id>_<entity>_df`），并记录粒度、主键、字段口径、分区或版本及保留期限。调试断点按 [检查点规范](references/MAXCOMPUTE_MULTI_STAGE_CHECKPOINT_SPEC.md) 写开发库；目标库受权限或项目约束时，在方案中记录实际落表位置及原因。
+**中间表复用**：先查 `dsl_analysis` 既有表是否符合口径。需新增时，阶段三固定需求前缀表名（如 `analysis_<topic>_<demand_id>_<entity>_df`）与生成 SQL 路径，并在 RFC 登记来源、快照或版本、粒度、主键、字段口径、保留期限与重跑方式；阶段四登记实际实例和验收结果。调试断点按 [检查点规范](references/MAXCOMPUTE_MULTI_STAGE_CHECKPOINT_SPEC.md) 写开发库；目标库受限时记录实际落表位置及原因。
 
 配置变更：设计完整列序的新增/保留/停用差异、写入方式、快照恢复及并发基线复核；新增维度同步 DDL、全部配置行、消费 SQL、调用方和示例。业务常量留在专题真源。
 

@@ -495,6 +495,37 @@ def test_every_json_host_round_trips_through_semantic_audit(host):
     assert runtime.audit_config(host, config, desired) == []
 
 
+def test_antigravity_audits_the_distributed_gflow_overlay(tmp_path, monkeypatch):
+    bootstrap = tmp_path / "template"
+    home = tmp_path / "home"
+    binary = home / ".local/bin/gflow"
+    binary.parent.mkdir(parents=True)
+    binary.touch(mode=0o755)
+    for root, proxy in ((bootstrap, "http://template.test"), (tmp_path / "private", "http://private.test")):
+        layer = root / "agent/agy/mcp_config.json"
+        layer.parent.mkdir(parents=True)
+        layer.write_text(json.dumps({"mcpServers": {"gflow": {
+            "command": "gflow", "args": ["mcp", "run"], "env": {"HTTPS_PROXY": proxy},
+        }}}))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("MAC_BOOTSTRAP_PRIVATE_DIR", str(tmp_path / "private"))
+    path = tmp_path / "mcp.json"
+    common = ["--host", "antigravity", "--path", str(path),
+              "--bootstrap", str(bootstrap), "--context7-command", "npx"]
+    monkeypatch.setattr(sys, "argv", ["agent_mcp_runtime.py", "render-json", *common])
+    assert runtime.main() == 0
+    config = json.loads(path.read_text())
+    assert config["mcpServers"]["gflow"] == {
+        "command": str(binary), "args": ["mcp", "run"],
+        "env": {"HTTPS_PROXY": "http://private.test"},
+    }
+    monkeypatch.setattr(sys, "argv", ["agent_mcp_runtime.py", "audit", *common])
+    assert runtime.main() == 0
+    config["mcpServers"]["gflow"]["args"] = ["wrong"]
+    path.write_text(json.dumps(config))
+    assert runtime.main() == 1
+
+
 def test_atomic_json_writer_replaces_target(tmp_path):
     target = tmp_path / "nested" / "config.json"
     runtime._write_json_atomically(target, {"value": "ok"})

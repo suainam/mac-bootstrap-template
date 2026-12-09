@@ -549,7 +549,25 @@ def main() -> int:
     _add_runtime_args(audit_parser)
 
     args = parser.parse_args()
-    desired = desired_servers(_runtime_inputs(args))
+    inputs = _runtime_inputs(args)
+    desired = desired_servers(inputs)
+    if getattr(args, "host", None) == "antigravity":
+        private = Path(os.environ.get("MAC_BOOTSTRAP_PRIVATE_DIR") or inputs.bootstrap.parent / "private")
+        for root in (inputs.bootstrap, private):
+            layer = root / "agent/agy/mcp_config.json"
+            if not layer.is_file() or not (raw := layer.read_text().strip()):
+                continue
+            gflow = json.loads(raw).get("mcpServers", {}).get("gflow")
+            if gflow is None:
+                continue
+            command = gflow["command"]
+            if "/" not in command:
+                local_bin = inputs.home / ".local/bin" / command
+                command = str(local_bin) if local_bin.exists() else shutil.which(command) or command
+            desired["gflow"] = replace(
+                desired["gflow"], command=command,
+                args=tuple(gflow.get("args", ())), env=gflow.get("env", {}),
+            )
     if args.policy:
         desired = apply_default_policy(desired, load_mcp_policy(Path(args.policy)))
     if args.action == "render-codex":

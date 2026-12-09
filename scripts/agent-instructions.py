@@ -29,7 +29,7 @@ def managed_block(rules: Path, rtk: Path | None, adversarial_review: Path | None
               rule_text]
     if host == 'agy':
         agy_dir = Path(__file__).resolve().parents[1] / 'agent/agy'
-        for name in ('context-control.md', 'gflow.md', 'autoresearch.md'):
+        for name in ('context-control.md', 'gflow.md', 'autoresearch.md', 'cua-driver.md'):
             extra = agy_dir / name
             if extra.is_file():
                 blocks.extend(['', extra.read_text().rstrip()])

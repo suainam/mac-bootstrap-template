@@ -103,6 +103,16 @@ def test_makefiles_expose_devspace_agent_targets():
         "devspace-status",
         "devspace-logs",
         "devspace-restart",
+        "devspace-update",
+        "gembridge-install",
+        "gembridge-upgrade",
+        "gembridge-doctor",
+        "gembridge-status",
+        "gembridge-stop",
+        "gembridge-restart",
+        "gembridge-service-install",
+        "gembridge-service-uninstall",
+        "gembridge-service-status",
     ):
         assert f"{target}:" in template_makefile
 
@@ -115,18 +125,27 @@ def test_makefiles_expose_devspace_agent_targets():
             "devspace-status",
             "devspace-logs",
             "devspace-restart",
+            "devspace-update",
+            "gembridge-install",
+            "gembridge-upgrade",
+            "gembridge-doctor",
+            "gembridge-status",
+            "gembridge-stop",
+            "gembridge-restart",
+            "gembridge-service-install",
+            "gembridge-service-uninstall",
+            "gembridge-service-status",
         ):
             assert f"{target}:" in content
 
     assert "$(MAKE) syntax-check" in template_makefile
 
 
-def test_tunnel_run_forces_http2_protocol():
-    """cloudflared must pin --protocol http2: through a local TUN proxy the
-    default QUIC transport flaps (edge dials time out / TLS EOF) and the
-    public URL returns 530. Regression guard for 2026-08-24 outage."""
+def test_tunnel_run_uses_quic_and_clears_proxy_environment():
     content = read("scripts/devspace_local.py")
-    assert '"--protocol", "http2"' in content
+    assert '"--protocol", "quic"' in content
+    assert 'env.pop(key, None)' in content
+    assert 'env["NO_PROXY"] = "*"' in content
 
 
 def _maintenance_agent_fixture(tmp_path):

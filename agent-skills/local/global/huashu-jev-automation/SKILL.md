@@ -108,7 +108,7 @@ resp, key = send_jev(
 |---|---|
 | `scripts/huashu_driver.mjs` | 连接驱动；`callTopFetch`（顶层 fetch 穿透）、`uploadAttachmentToPage`（附件直传） |
 | `scripts/prd_workbench.mjs` | PRD 静态审计、直写保存、评分轮询；`audit` 仅为格式参考，真实评分以 `recalculate` 接口为准 |
-| `scripts/sso_login.mjs` | SSO 账号密码登录与重定向判定 |
+| `scripts/sso_login.mjs` | SSO 登录：`performSSOLogin`（浏览器注入）与 `ssoLoginHttp`（无浏览器直取 `ticket`） |
 | `scripts/test_case_runner.mjs` | 测试工作台用例推进与阶段流转确认；选择器集中在 `SELECTORS` |
 | `scripts/form_injector.mjs` | 受控注入与单实例断言 |
 | `scripts/typesafe_jev.py` | 双 key 回退的 Jev 客户端 |

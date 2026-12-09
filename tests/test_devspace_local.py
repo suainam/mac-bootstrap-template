@@ -538,4 +538,23 @@ def test_tunnel_run_prints_redacted_command(monkeypatch, tmp_path, capsys):
 
     assert rc == 0
     assert "secret-token" not in out
-    assert "cloudflared tunnel run --protocol http2 --token <redacted>" in out
+    assert "cloudflared tunnel run --protocol quic --token <redacted>" in out
+
+def test_update_uses_latest_with_node22_path(tmp_path, monkeypatch, capsys):
+    runtime = tmp_path / "private/agent/devspace.runtime.jsonc"
+    runtime.parent.mkdir(parents=True)
+    runtime.write_text(
+        json.dumps({"paths": {"allowed_roots": [str(tmp_path)]}, "runtime": {"log_dir": str(tmp_path / "logs")}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        devspace_local,
+        "resolve_binaries",
+        lambda _config: devspace_local.ResolvedBinaries("/node22", "/npm", "/devspace", "/brew"),
+    )
+
+    rc = devspace_local.main(["--repo-root", str(tmp_path), "--config", str(runtime), "--dry-run", "update"])
+    out = capsys.readouterr().out
+
+    assert rc == 0
+    assert "/npm install -g @waishnav/devspace@latest" in out
