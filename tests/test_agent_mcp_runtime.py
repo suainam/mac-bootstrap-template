@@ -508,6 +508,7 @@ def test_antigravity_audits_the_distributed_gflow_overlay(tmp_path, monkeypatch)
             "command": "gflow", "args": ["mcp", "run"], "env": {"HTTPS_PROXY": proxy},
         }}}))
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("MAC_BOOTSTRAP_PRIVATE_DIR", str(tmp_path / "private"))
     path = tmp_path / "mcp.json"
     common = ["--host", "antigravity", "--path", str(path),
               "--bootstrap", str(bootstrap), "--context7-command", "npx"]
