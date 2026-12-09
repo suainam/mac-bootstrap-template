@@ -100,6 +100,7 @@ def test_agent_mcp_configures_prompt_library_for_json_agents():
     assert 'write_mcp_config claude "$CLAUDE_MCP_JSON"' in content
     assert 'write_mcp_config opencode "$OPENCODE_CONFIG"' in content
     assert 'write_mcp_config reasonix "$REASONIX_CONFIG"' in content
-    assert 'write_mcp_config antigravity "$ANTIGRAVITY_MCP_JSON"' in content
+    assert 'write_mcp_config antigravity "$target"' in content
+    assert 'targets=("$ANTIGRAVITY_MCP_JSON")' in content
     assert 'getPromptLibraryConfig' not in content
     assert "delete cfg.mcpServers" not in content

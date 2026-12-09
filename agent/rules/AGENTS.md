@@ -164,6 +164,9 @@ stay explicit and outrank compression.
   explain-changes flow (scratchpad, quiz, retest).
 - RTK, CBM, and ponytail govern execution, not reply format. Artifact lint proves
   form, not facts.
+- Open generated files intended for human reading in the appropriate local app
+  before handing them off. Include their paths in the final reply. Continue to
+  preview source code in the editor.
 
 @RTK.md
 ## Skill Maintenance

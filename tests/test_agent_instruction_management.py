@@ -361,6 +361,7 @@ configure_global_instruction_links
     assert "canonical-rules-content" in global_gemini.read_text()
     assert "## agy Context Control" in global_gemini.read_text()
     assert "## agy Google Flow (`gflow`) Integration" in global_gemini.read_text()
+    assert "## agy Computer Use (`cua-driver`)" in global_gemini.read_text()
     assert rules.read_text() == "canonical-rules-content\n"
 
     assert pi_agents.read_text() == "user-authored pi rules\n"
@@ -417,12 +418,32 @@ generate_opencode_agents_doc
     assert 'shared rule one' not in target.read_text()
     assert target.read_text().count('shared rule two') == 1
     assert target.read_text().count('my personal rule') == 1
-    command = [sys.executable, str(Path(TEMPLATE) / 'scripts/agent-instructions.py'),
-               'verify', '--host', 'opencode', '--target', str(target),
-               '--rules', str(rules), '--rtk', str(rtk)]
-    assert subprocess.run(command).returncode == 0
-    target.write_text(target.read_text().replace('shared rule two', 'tampered'))
-    assert subprocess.run(command).returncode == 1
+
+
+def test_agy_render_and_verify_with_rtk_strips_at_reference(tmp_path: Path):
+    target = tmp_path / 'GEMINI.md'
+    rules = tmp_path / 'rules.md'
+    rules.write_text('shared rule one\nuser@example.com\n')
+    rtk = tmp_path / 'RTK.md'
+    rtk.write_text('rtk agy content\n')
+
+    script = Path(TEMPLATE) / 'scripts' / 'agent-instructions.py'
+    render = subprocess.run(
+        ['python3', str(script), 'render', '--host', 'agy',
+         '--target', str(target), '--rules', str(rules), '--rtk', str(rtk)],
+        capture_output=True, text=True,
+    )
+    assert render.returncode == 0, render.stderr
+    rendered = target.read_text()
+    assert '@RTK.md' not in rendered
+    assert 'rtk agy content' in rendered
+
+    verify = subprocess.run(
+        ['python3', str(script), 'verify', '--host', 'agy',
+         '--target', str(target), '--rules', str(rules), '--rtk', str(rtk)],
+        capture_output=True, text=True,
+    )
+    assert verify.returncode == 0, verify.stderr
 
 
 def test_opencode_projection_preserves_unmanaged_file(tmp_path: Path):

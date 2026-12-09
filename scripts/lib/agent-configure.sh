@@ -58,8 +58,12 @@ ensure_agent_dirs() {
 }
 
 configure_global_instruction_links() {
-  run "${PYTHON_BIN:-python3}" "$BOOTSTRAP/scripts/agent-instructions.py" render \
-    --host agy --target "$GLOBAL_GEMINI" --rules "$RULES_FILE"
+  local rtk_source="${RTK_SOURCE:-$(pick_rtk_source)}"
+  local agy_render_args=(--host agy --target "$GLOBAL_GEMINI" --rules "$RULES_FILE")
+  if [ -n "$rtk_source" ] && [ -f "$rtk_source" ]; then
+    agy_render_args+=(--rtk "$rtk_source")
+  fi
+  run "${PYTHON_BIN:-python3}" "$BOOTSTRAP/scripts/agent-instructions.py" render "${agy_render_args[@]}"
   local omp_agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}"
   if [ -n "${PI_CODING_AGENT_DIR:-}" ] || [ -d "$omp_agent_dir" ] || have omp; then
     write_managed_symlink "$RULES_FILE" "$omp_agent_dir/AGENTS.md"

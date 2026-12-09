@@ -447,8 +447,13 @@ echo ""
 
 echo "--- Global Instructions & Antigravity ---"
 if command -v agy >/dev/null 2>&1 || [ -e "$GLOBAL_GEMINI" ] || [ -L "$GLOBAL_GEMINI" ]; then
+  agy_verify_args=(--host agy --target "$GLOBAL_GEMINI" --rules "$BOOTSTRAP/agent/rules/AGENTS.md")
+  agy_rtk_source="$(pick_rtk_source)"
+  if [ -n "$agy_rtk_source" ] && [ -f "$agy_rtk_source" ]; then
+    agy_verify_args+=(--rtk "$agy_rtk_source")
+  fi
   if [ ! -L "$GLOBAL_GEMINI" ] && "$PYTHON_BIN" "$BOOTSTRAP/scripts/agent-instructions.py" verify \
-      --host agy --target "$GLOBAL_GEMINI" --rules "$BOOTSTRAP/agent/rules/AGENTS.md"; then
+      "${agy_verify_args[@]}"; then
     echo "  OK   global GEMINI.md managed rules"
   else
     echo "  MISS global GEMINI.md managed rules"
@@ -576,8 +581,8 @@ find_data_hub_runtime_config() {
 
 # Verify CBM indexed. `cli list_projects` prints a human tree ("projects: N"),
 # never JSON, so match that header instead of a JSON key.
-CBM_PROJECT_COUNT="$(codebase-memory-mcp cli list_projects '{}' 2>/dev/null | awk '/^projects: /{print $2; exit}')"
-if [ -n "$CBM_PROJECT_COUNT" ] && [ "$CBM_PROJECT_COUNT" -gt 0 ]; then
+if CBM_PROJECT_COUNT="$(codebase-memory-mcp cli list_projects '{}' 2>/dev/null | awk '/^projects: / && !seen {print $2; seen=1}')" &&
+   [ -n "$CBM_PROJECT_COUNT" ] && [ "$CBM_PROJECT_COUNT" -gt 0 ]; then
   echo "  OK   CBM graph ($CBM_PROJECT_COUNT indexed projects)"
 else
   echo "  WARN CBM graph (run: codebase-memory-mcp cli index_repository '{\"repo_path\": \"'\"$PWD\"'\"}')"
