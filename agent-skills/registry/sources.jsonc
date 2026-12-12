@@ -131,6 +131,7 @@
       "ref": "https://github.com/QingYunA/answer-me-with-html.git",
       "skills": {
         "answer-me-with-html": {
+          "local_shadow_path": "agent-skills/local/shadows/qingyuna-skills/answer-me-with-html",
           "agents": [
             "claude",
             "codex",
@@ -2046,6 +2047,10 @@
             "mac-bootstrap"
           ],
           "reason": "data-hub is an industrialized, reusable pipeline; keep this stage skill managed and idempotent"
+        },
+        "verify-mac-bootstrap": {
+          "scope": "project",
+          "projects": ["mac-bootstrap"]
         },
         "mac-bootstrap-maintenance": {
           "scope": "project",

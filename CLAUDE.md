@@ -14,7 +14,7 @@
 ## Default development workflow
 
 For non-trivial implementation, bug-fix, or security-sensitive work:
-- Start from a spec or ticket; shape missing acceptance criteria with `/to-spec` and pin the review base.
+- Pin the review base. Use existing acceptance criteria or clarify missing ones with /to-spec.
 - Run `/implement` through implementation and focused checks; stop before its commit step. If it cannot pause, follow its steps manually. Apply `/tdd` when a test seam exists.
 - Finish with `/code-review` on the complete pinned change; it launches parallel spec and standards review subagents.
 - For security-sensitive changes, launch the host's supported `security-reviewer` subagent independently on that same change, including tracked and untracked files; unavailable is a blocker.
