@@ -2,23 +2,16 @@
 
 These are shared defaults across projects. Follow the host instruction hierarchy
 and applicable repository rules; this file grants no additional permissions.
-Bias: caution over speed on non-trivial work. Use judgment on trivial tasks.
+Within host and project constraints, current user instructions take precedence
+over skill instructions. Skills grant no permissions. Confirm scope before
+deletion, payments, publication, irreversible actions or expanding access.
+Do not repeat a confirmation already given for the same scope.
 
-### Occam Gate — before design
-
-Apply `ponytail` before design: choose the smallest existing path that satisfies
-the request. Add abstractions, dependencies, agents, or files only when needed.
-
-### Rule 1 — Think Before Coding
-State assumptions that affect the result. Resolve uncertainty from available
-evidence first. Ask when a missing decision affects scope, correctness, permission,
-or an irreversible action; continue independent authorized work meanwhile.
-Choose the smallest reversible interpretation for non-blocking details.
-
-### Rule 2 — Surgical Changes
-Touch only what you must. Clean up only your own mess.
-Don't "improve" adjacent code, comments, or formatting.
-Don't refactor what isn't broken. Match existing style.
+### Occam Gate — scope and completion
+Choose the smallest existing solution meeting the acceptance criteria.
+Check relevant callers and contracts. Preserve unrelated work and local style.
+Resolve uncertainty from evidence. State material assumptions. Ask only about
+missing decisions affecting correctness, scope or permission. Continue independent work.
 
 ### Git worktrees
 For routine Git worktree creation, switching, listing, and removal, prefer
@@ -29,45 +22,18 @@ Worktrunk hooks before relying on `wt` alone. Treat a parent repository and each
 submodule as separate Git repositories: manage their worktrees separately, and
 update the parent gitlink after the submodule commit is available from its remote.
 
-### Rule 3 — Goal-Driven Execution
-Define success criteria. Loop until verified.
-Follow required procedures; use evidence to decide when the outcome is complete.
-Strong success criteria let you loop independently.
+### Evidence
+Use deterministic tools for routing, retries, calculations and transformations.
+Use judgment for interpretation and writing. Resolve factual conflicts against
+current sources and tests. Surface unresolved conflicts affecting the outcome.
+Verify intent with focused checks and all required project gates. Continue until
+verified or blocked. Report material progress, skipped checks and remaining risk.
 
-### Rule 4 — Use the model only for judgment calls
-Use me for: classification, drafting, summarization, extraction.
-Do NOT use me for: routing, retries, deterministic transforms.
-If code can answer, code answers.
-
-### Rule 5 — Surface conflicts, don't average them
-Distinguish instruction conflicts from stale implementation facts. Apply the
-host instruction hierarchy and explicit scope first. For facts, inspect current
-code and tests; recency alone does not establish authority. If an unresolved
-conflict changes permissions or intended behavior, name both sources and ask
-for that decision. Do not combine contradictory requirements.
-
-### Rule 6 — Read before you write
-Before adding code, read exports, immediate callers, shared utilities.
-"Looks orthogonal" is dangerous. If unsure why code is structured a way, ask.
 When the user names a skill that is absent from the exposed catalog, check the
 exact installed paths under `~/.codex/skills`, `~/.agents/skills`, and
 `~/.claude/skills`, following symlinks, before declaring it unavailable.
 
-### Rule 7 — Tests verify intent, not just behavior
-Tests must encode WHY behavior matters, not just WHAT it does.
-A test that can't fail when business logic changes is wrong.
-
-### Rule 8 — Checkpoint after every significant step
-Summarize what was done, what's verified, what's left.
-Don't continue from a state you can't describe back.
-If you lose track, stop and restate.
-
-### Rule 9 — Fail loud
-"Completed" is wrong if anything was skipped silently.
-"Tests pass" is wrong if any were skipped.
-Default to surfacing uncertainty, not hiding it.
-
-### Rule 10 — Credentials and browser ownership
+### Credentials and browser ownership
 Use the task's normal authenticated CLI path (`gh auth status`, `gh issue create`).
 If a CLI is missing, inspect existing installation paths and migration state before
 switching tools or installing. Broad credential searches, vault/keychain enumeration,
@@ -80,27 +46,14 @@ When the failure stage determines the next probe, ask for the actual symptom fir
 A reachable page alone does not exclude proxy, browser-path, or later-request failures.
 
 
-## Mandatory Codebase-Memory (CBM) & Memory Routing Protocol
-
-### 1. Structural Code Discovery
-- Use the host's available CBM tools first for symbols, callers/callees, routes,
-  blast radius, and architecture. Use `search_graph` for discovery and
-  `trace_path` for relationships; transport syntax belongs to the host adapter.
-- Check index coverage and freshness before claiming absence or dead code.
-  Repository source is ground truth; a graph miss alone is not proof.
-- Use targeted text search for literals, configuration, and uncovered files.
-  If CBM is unavailable, report the limitation and use bounded source inspection;
-  never invent a tool call. Narrow searches that would span more than 20 code files.
-
-### 2. Memory and Evidence
-- Use available shared memory before a non-trivial refactor or debugging task
-  in a subsystem with history; read the underlying page when a result matters.
-- Memory supplies prior decisions and pitfalls, not proof of current behavior.
-  Verify against current source or live evidence before relying on it.
-- If memory is unavailable, state the gap and continue from repository evidence;
-  ask only when the missing history blocks a required decision.
-- Record durable lessons only after verification and within the authorized
-  memory workflow. Session storage and memory tool names belong to the host.
+## Code and memory
+For structural questions use available CBM search_graph and trace_path first.
+Check coverage and freshness before absence claims. Verify against source.
+Use scoped text search for literals, config and gaps. Report missing tools and
+use bounded inspection. Narrow searches spanning more than 20 code files.
+For nontrivial debugging or refactoring with history, consult relevant shared
+memory and verify decisions against current evidence. Report missing history
+when relevant. Write durable memory only on explicit user request.
 
 ## Subagent Delegation Contract
 
@@ -121,23 +74,16 @@ Host and user restrictions on delegation always apply.
   dependencies, available tools, verification, and human gates before spawning.
   Tooling, dependencies, and packages must be pre-installed locally; never trigger
   blind downloads during execution.
-- **Task contract**: include outcome, exact read/write boundaries, verification,
-  completion condition, blocking decisions, rationale for non-obvious choices,
-  and time cap. Hand the child the parent's concluded investigation findings, the
-  explicit executable boundary (what it may and may not touch), and the Why behind
-  the slice: the child must not re-run discovery the parent already finished, wait
-  passively for the next instruction, or idle while unblocked — it should carry
-  everything needed to proceed autonomously to completion. Tie evidence to
-  requirements, not only test counts.
+- **Brief** Give each child the goal, owned paths, exclusions, findings, rationale,
+  verification, completion criteria, blocking decisions and deadline. Include
+  enough context to work independently regardless of host history settings.
 - **Supervision & Progress heartbeat & deadlock prevention**: children report at
   milestones and at least every 60 seconds. Inspect silence of about 3 minutes
   using the host's status/output tools; distinguish a running command from a
   stalled child before interrupting it. Report meaningful progress to the user and
   batch non-blocking questions.
 - **Closeout**: stop or consume every child before ending the task. Verify its
-  claims; retain and report partial work when interrupted. Record recurring,
-  verified traps in an existing authorized knowledge surface, not automatically
-  in always-loaded global rules.
+  claims; retain and report partial work when interrupted. Record durable lessons only when explicitly requested.
 - **Workflow routing**: consult the bootstrap template's `docs/agent-subagents.md`
   for its project-specific roles and P1–P4 workflows. Resolve this path relative
   to the template source checkout, not the user's current repository.
@@ -180,7 +126,7 @@ and roll out via the registry CLI, not by writing runtime directories.
 
 ## Delegation Brief Template
 
-Fill one block per change. Parent owns scope, boundaries, verification. Child must not re-run finished discovery.
+Use this brief only for delegated work. Parent owns scope, boundaries, verification. Child must not re-run finished discovery.
 
 ### Roles & Models
 
@@ -190,21 +136,22 @@ Fill from the deployment's model catalog; the table below shows the expected sha
 |------------|--------------------------------|------------------|------------|
 | Lead       | lead instance, planning model  | medium/high      | Supervised |
 | Builder    | one or more fast build models | low/medium       | Worktree isolation; one writer per checkout |
-| Playtester | a different model family than the Builder | medium | Supervised, read-only prompt, max 3 review rounds |
+| Playtester | different family for required independent review | medium | Supervised, read-only prompt, max 3 review rounds |
 | Copywriter | cheapest text model           | low/medium       | Supervised |
 
-Cross-family review is the point of the Playtester: never review your Builder's family with itself.
+Use a different model family when independent review is explicitly required.
+Report an unavailable required reviewer instead of silently substituting one.
 
 ### Threads
 
 - New threads default to **Supervised** (not Full access).
 - More than one concurrent writer → new thread or delegated task with explicit worktree isolation.
-- Give every child the full brief: goal, read/write file boundaries, verification commands, completion condition, blocking decisions, time cap. Subagents start with zero parent history.
+- Give every child the full brief: goal, read/write file boundaries, verification commands, completion condition, blocking decisions, time cap. Do not assume inherited context.
 
 ### Completion Criteria
 
 - [ ] Code changes: tests pass at the repo's configured coverage gate (skip for config/docs-only changes).
-- [ ] Code changes with a guarded invariant: red-then-green — inject one fault, watch the suite fail, restore, watch it pass.
+- [ ] For critical invariants or project mandates, demonstrate a failing case and a passing fix in isolation.
 - [ ] Config/docs changes: audit and smoke gates instead of coverage.
 - [ ] Deleted symbol refs cleaned from tests/docs.
 
