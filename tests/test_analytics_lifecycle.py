@@ -231,3 +231,64 @@ def test_historical_snapshot_and_non_store_tasks_keep_their_scope() -> None:
     delivery = (LIFECYCLE_ROOT / "analytics-result-delivery/SKILL.md").read_text()
     assert "默认 MD + HTML" in delivery
     assert "未授权项注明未执行" in delivery
+
+
+def test_business_briefing_skill_is_registered_and_self_contained() -> None:
+    """Stage-five business briefing must answer the six questions without duplicating delivery."""
+    name = "analytics-business-briefing"
+    registry = load_registry(ROOT / "agent-skills/registry/sources.jsonc")
+    key = ("local-analytics-lifecycle", name)
+    assert key in registry.skills, f"Skill {name} not registered in sources.jsonc"
+    ref = registry.skills[key]
+    assert ref.source_type == "internal"
+    assert ref.scope == "global", f"{name} must be globally distributed"
+    assert list(ref.agents) == [
+        "claude",
+        "codex",
+        "opencode",
+        "reasonix",
+        "antigravity",
+        "cross-agent",
+    ]
+
+    skill_dir = LIFECYCLE_ROOT / name
+    assert validate_skill_dir(skill_dir, name) == []
+    content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    frontmatter = content.split("---", 2)[1]
+    description_line = next(line for line in frontmatter.splitlines() if line.startswith("description:"))
+    description = description_line.split(":", 1)[1].strip()
+    assert "brief" in description.lower()
+    assert "阶段五" in description
+    assert "业务负责人" in description
+    assert len(description) <= 1024
+
+    for question in [
+        "为什么需要",
+        "为何选此呈现",
+        "证据从哪来",
+        "如何验证",
+        "如何 rollout",
+        "业务据此作何决定",
+    ]:
+        assert question in content, question
+
+    steps = content.split("## 执行步骤", 1)[1].split("\n## ", 1)[0]
+    step_blocks = [block for block in steps.split("\n### ")[1:] if block.strip()]
+    assert len(step_blocks) >= 3
+    for block in step_blocks:
+        assert "完成标准：" in block, block
+
+    assert "analytics-result-delivery" in content
+    assert "不重复" in content or "不接管" in content
+
+    pointers = re.findall(r"\]\(([^)]+)\)", content)
+    pointers += re.findall(r"`((?:scripts|references|examples|templates)/[^`]+)`", content)
+    assert pointers, "briefing skill must disclose at least one reference"
+    for pointer in pointers:
+        if "://" not in pointer:
+            assert (skill_dir / pointer.split("#", 1)[0]).is_file(), pointer
+
+    example = (skill_dir / "examples/golden_business_briefing.md").read_text(encoding="utf-8")
+    assert "## 新手六问" in example
+    for term in ["Demand-32997", "梅州", "陈列", "60 套"]:
+        assert term not in example, f"example leaked project-specific content: {term}"
