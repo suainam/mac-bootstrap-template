@@ -1270,6 +1270,54 @@
         }
       }
     },
+    "alchaincyf-nuwa-skill": {
+      "type": "external",
+      "fetcher": "skills.sh",
+      "ref": "https://github.com/alchaincyf/nuwa-skill.git",
+      "skills": {
+        "huashu-nuwa": {
+          "agents": ["claude", "codex", "opencode", "cross-agent"],
+          "local_shadow_path": "agent-skills/local/shadows/alchaincyf/huashu-nuwa",
+          "audit": {
+            "allow_unaudited": true,
+            "allow_scripts": true
+          },
+          "gate": {
+            "manual_approval": true,
+            "approved": true,
+            "approved_by": "dsl",
+            "approved_at": "2026-12-18",
+            "approved_hash": "sha256:f38235bbc1bf1b271a8978197112b020dfd58ec8647ba1eff96e66463d03e194",
+            "reason": "User-approved. MIT. Shadow drops examples/ (15 nested SKILL.md that runtimes would register), assets, promo and media (41M to 176K). scripts/ are local text tools plus an optional yt-dlp subtitle download writing to a mktemp dir. Called from analytics-result-delivery learning branch."
+          },
+          "reason": "Topic-skill distillation for delivery-review rules; called only by analytics-result-delivery learning branch"
+        }
+      }
+    },
+    "alchaincyf-darwin-skill": {
+      "type": "external",
+      "fetcher": "skills.sh",
+      "ref": "https://github.com/alchaincyf/darwin-skill.git",
+      "skills": {
+        "darwin-skill": {
+          "agents": ["claude", "codex", "opencode", "cross-agent"],
+          "local_shadow_path": "agent-skills/local/shadows/alchaincyf/darwin-skill",
+          "audit": {
+            "allow_unaudited": true,
+            "allow_scripts": true
+          },
+          "gate": {
+            "manual_approval": true,
+            "approved": true,
+            "approved_by": "dsl",
+            "approved_at": "2026-12-18",
+            "approved_hash": "sha256:8019d515fd401c99ebed7cfb6e50497d5b34fa4837d5f0a44bcfdb93c767df09",
+            "reason": "User-approved. MIT. Shadow drops assets, _archive, docs and showcase. darwin.py is stdlib, writes only inside caller-given work dirs and rmtree only on its own blind-pair output; screenshot.mjs needs user-installed playwright and is not invoked by the learning branch."
+          },
+          "reason": "Measured skill evaluation with bare-model baseline and holdout; called only by analytics-result-delivery learning branch"
+        }
+      }
+    },
     "obsidian-skills": {
       "type": "external",
       "fetcher": "skills.sh",
@@ -1915,6 +1963,11 @@
           "scope": "global",
           "agents": ["claude", "codex", "opencode", "reasonix", "antigravity", "cross-agent"],
           "reason": "科技门户全栈单规范化五步法与效能平台 Story 推进 (独立技能)"
+        },
+        "business-delivery-review": {
+          "scope": "global",
+          "agents": ["claude", "codex", "opencode", "reasonix", "antigravity", "cross-agent"],
+          "reason": "业务交付审查：决策报告与汇报展示两种模式，含口径三件套、观察差额、方案代价与未验证项前置；脱敏规则，真实语料留在产品策略仓"
         }
       }
     },
@@ -1980,19 +2033,7 @@
             "antigravity",
             "cross-agent"
           ],
-          "reason": "\u901a\u7528\u6570\u636e\u5206\u6790\u9636\u6bb55\uff1a\u7ed3\u679c\u4ea4\u4ed8\uff08Excel\u91d1\u5b57\u5854\u7269\u5316\u3001Wiki\u6c89\u6dc0\u3001WBS\u4e0e\u89c6\u9891\u5ba3\u8bb2\uff09"
-        },
-        "analytics-business-briefing": {
-          "scope": "global",
-          "agents": [
-            "claude",
-            "codex",
-            "opencode",
-            "reasonix",
-            "antigravity",
-            "cross-agent"
-          ],
-          "reason": "\u901a\u7528\u6570\u636e\u5206\u6790\u9636\u6bb55\uff1a\u4e1a\u52a1\u8d1f\u8d23\u4eba\u7b80\u62a5\uff08\u516d\u95ee\u6392\u7248\u3001\u8bc1\u636e\u914d\u5bf9\u3001\u51b3\u7b56\u4e0e\u53d1\u5e03\u4ea4\u63a5\uff09"
+          "reason": "分析交付唯一入口：技术与业务双 HTML、明细口径、业务审查与受控迭代"
         }
       }
     },

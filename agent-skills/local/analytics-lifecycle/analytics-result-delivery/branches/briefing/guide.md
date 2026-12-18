@@ -1,15 +1,11 @@
----
-name: analytics-business-briefing
-description: Brief business owners on an analytics result when they must approve a decision; start a stage-five (阶段五) business briefing for business owners (业务负责人), translate evidence into options, and state the decision and rollout checks. Use after evidence is verified and before publication handoff.
----
 
 # 阶段五：业务负责人简报
 
 ## 进入阶段
 
-本技能接手已核验的分析结论，产出供业务负责人决策的简报。它遵循 `analytics-result-delivery` 的共享契约和 [结果交付入口](../../analytics-lifecycle/analytics-result-delivery/SKILL.md)，只编排简报的论证与版式，不重复 Excel、Wiki、WBS 或发布流程。证据未锁定或口径未核定时，退回对应上游阶段，不用简报掩盖缺口。
+本分支接手已核验的分析结论，产出供业务负责人决策的简报。仅由 [结果交付唯一入口](../../SKILL.md) 调用，继承其共享契约、技术与汇报双 HTML 和发布门禁；不维护独立 Skill，不重复明细、Wiki、WBS 或发布流程。**写法标准与审查规则读 `business-delivery-review`**：先按读者是否要签字判断决策报告或汇报展示，再取对应规则。证据未锁定或口径未核定时，退回上游，不用简报掩盖缺口。
 
-本技能的六个分支由 [新手六问](references/six_questions.md) 定义：为什么需要、为何选此呈现、证据从哪来、如何验证、如何 rollout、业务据此作何决定。每个分支都要在简报中给出可定位的答案；无法回答的分支写成待确认项，不写成结论。
+简报按 [新手六问](references/six_questions.md) 编排：为什么需要、为何选此呈现、证据从哪来、如何验证、如何 rollout、业务据此作何决定。每个问题给出可定位的答案；无法回答的写成待确认项。
 
 ## 执行步骤
 
@@ -33,7 +29,7 @@ description: Brief business owners on an analytics result when they must approve
 
 ### 4. 验证简报并交接发布
 
-回读 Markdown 真源与渲染结果，核对数字、图序、表序、来源链接和附件路径；用 [验收清单](templates/briefing_acceptance_checklist.md) 逐项记录。离线检查宽屏、常规桌面与窄屏，核对目录跳转和打印顺序。通过后将真源和渲染件交给 `analytics-result-delivery` 的既定发布步骤；本技能不改正式件，不执行外部发布。
+回读 Markdown 真源与渲染结果，核对数字、图序、表序、来源链接和附件路径；用 [验收清单](templates/briefing_acceptance_checklist.md) 逐项记录。离线检查宽屏、常规桌面与窄屏，核对目录跳转和打印顺序。通过后将真源和渲染件交给 `analytics-result-delivery` 的发布步骤执行；本分支只产出简报。
 
 完成标准：清单各项有证据或通过状态；未通过项阻断交接；业务决定与待确认项明确，发布路径由结果交付技能继续执行。
 
