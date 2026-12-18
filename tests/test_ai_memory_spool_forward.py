@@ -147,3 +147,41 @@ def test_dry_run_reports_without_touching_files(monkeypatch, tmp_path: Path):
         sys.argv = argv
     assert rc == 1, "stale entries make the read-only gate fail"
     assert json.loads(entry.read_text()) == original
+
+
+def test_deliver_strips_target_cidr_from_noproxy(monkeypatch):
+    seen = {}
+
+    class DummyProc:
+        stdout = b"200"
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"] = cmd
+        return DummyProc()
+
+    monkeypatch.setenv("NO_PROXY", "localhost,198.51.100.0/24,.example.com")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.setattr(spool.subprocess, "run", fake_run)
+    status = spool.deliver({"url": "http://198.51.100.14:30025/hook", "body": "{}"}, "http://127.0.0.1:7897")
+    assert status == 200
+    idx = seen["cmd"].index("--noproxy")
+    assert seen["cmd"][idx + 1] == "localhost,.example.com"
+
+
+def test_deliver_all_filtered_passes_empty_noproxy(monkeypatch):
+    seen = {}
+
+    class DummyProc:
+        stdout = b"200"
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"] = cmd
+        return DummyProc()
+
+    monkeypatch.setenv("NO_PROXY", "*,198.51.100.0/24,198.51.100.14:30025")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.setattr(spool.subprocess, "run", fake_run)
+    status = spool.deliver({"url": "http://198.51.100.14:30025/hook", "body": "{}"}, "http://127.0.0.1:7897")
+    assert status == 200
+    idx = seen["cmd"].index("--noproxy")
+    assert seen["cmd"][idx + 1] == ""

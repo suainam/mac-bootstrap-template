@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import glob
+import ipaddress
 import json
 import os
 import subprocess
@@ -133,6 +134,76 @@ def retarget(entry: dict[str, Any], server: str) -> tuple[dict[str, Any], bool]:
     return {**entry, "url": fixed}, True
 
 
+def _parse_no_proxy_token(token: str) -> tuple[str, int | None]:
+    raw = token.strip()
+    if raw.startswith("["):
+        end = raw.find("]")
+        if end != -1:
+            host_part = raw[1:end]
+            rest = raw[end + 1 :]
+            port = int(rest[1:]) if rest.startswith(":") and rest[1:].isdigit() else None
+            return host_part.rstrip(".").lower(), port
+    if raw.count(":") == 1:
+        host_part, port_part = raw.split(":", 1)
+        if port_part.isdigit():
+            return host_part.rstrip(".").lower(), int(port_part)
+    return raw.rstrip(".").lower(), None
+
+
+def _extract_host_port(server_url: str) -> tuple[str, int | None]:
+    raw = server_url.strip()
+    if "://" not in raw:
+        raise ValueError(f"server URL must include scheme: {server_url!r}")
+    parts = up.urlsplit(raw)
+    host = (parts.hostname or "").rstrip(".").lower()
+    if not host:
+        raise ValueError(f"cannot resolve host from server URL: {server_url!r}")
+    port = parts.port
+    if port is None:
+        port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    return host, port
+
+
+def _matches_no_proxy(token: str, target_host: str, target_port: int | None) -> bool:
+    entry = token.strip()
+    if not entry:
+        return False
+    if entry == "*":
+        return True
+    entry_host, entry_port = _parse_no_proxy_token(entry)
+    if not entry_host:
+        return False
+    if entry_port is not None and target_port is not None and entry_port != target_port:
+        return False
+    try:
+        target_addr = ipaddress.ip_address(target_host)
+        try:
+            return target_addr in ipaddress.ip_network(entry_host, strict=False)
+        except ValueError:
+            return False
+    except ValueError:
+        pass
+    domain = entry_host.lstrip(".")
+    return target_host == domain or target_host.endswith(f".{domain}")
+
+
+def _filter_no_proxy_entries(env: dict[str, str], server_url: str) -> list[str]:
+    target_host, target_port = _extract_host_port(server_url)
+    seen: set[str] = set()
+    kept: list[str] = []
+    for var in ("NO_PROXY", "no_proxy"):
+        raw = env.get(var, "")
+        for item in raw.split(","):
+            token = item.strip()
+            if not token or token in seen:
+                continue
+            seen.add(token)
+            if _matches_no_proxy(token, target_host, target_port):
+                continue
+            kept.append(token)
+    return kept
+
+
 def deliver(entry: dict[str, Any], proxy: str | None) -> int:
     """POST one spool entry. Returns the HTTP status, or 0 when unreachable."""
     url = entry.get("url")
@@ -142,10 +213,12 @@ def deliver(entry: dict[str, Any], proxy: str | None) -> int:
     cmd = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-m", "20"]
     if proxy:
         cmd += ["-x", proxy]
-    for var in NO_PROXY_VARS:
-        if os.environ.get(var):
-            cmd += ["--noproxy", os.environ[var]]
-            break
+    if any(os.environ.get(var) for var in NO_PROXY_VARS):
+        kept = _filter_no_proxy_entries(os.environ, url)
+        target_host, _ = _extract_host_port(url)
+        if target_host in ("localhost", "127.0.0.1", "::1") and target_host not in kept:
+            kept.append(target_host)
+        cmd += ["--noproxy", ",".join(kept)]
     cmd += ["-H", "Content-Type: application/json", "-H", "X-AI-Memory-Client: spool-forward"]
     bearer = entry.get("token")
     if bearer:

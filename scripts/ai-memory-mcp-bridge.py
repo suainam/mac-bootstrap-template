@@ -18,6 +18,7 @@ schema from tools/list instead.
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -26,6 +27,7 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import urlsplit
 
 MARKER = ".ai-memory.toml"
 DEFAULT_DATA_DIR = "~/.omp/agent/ai-memory-cc15"
@@ -238,12 +240,88 @@ def child_command(bridge_bin: str, data_dir: str, server_url: str) -> list[str]:
     return [bridge_bin, "mcp-bridge", "--no-session-id", "--data-dir", data_dir, "--server-url", server_url]
 
 
-def prepare_environment(data_dir: Path) -> dict[str, str]:
+def _parse_no_proxy_token(token: str) -> tuple[str, int | None]:
+    raw = token.strip()
+    if raw.startswith("["):
+        end = raw.find("]")
+        if end != -1:
+            host_part = raw[1:end]
+            rest = raw[end + 1 :]
+            port = int(rest[1:]) if rest.startswith(":") and rest[1:].isdigit() else None
+            return host_part.rstrip(".").lower(), port
+    if raw.count(":") == 1:
+        host_part, port_part = raw.split(":", 1)
+        if port_part.isdigit():
+            return host_part.rstrip(".").lower(), int(port_part)
+    return raw.rstrip(".").lower(), None
+
+
+def _extract_host_port(server_url: str) -> tuple[str, int | None]:
+    raw = server_url.strip()
+    if "://" not in raw:
+        raise ValueError(f"server URL must include scheme: {server_url!r}")
+    parts = urlsplit(raw)
+    host = (parts.hostname or "").rstrip(".").lower()
+    if not host:
+        raise ValueError(f"cannot resolve host from server URL: {server_url!r}")
+    port = parts.port
+    if port is None:
+        port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    return host, port
+
+
+def _matches_no_proxy(token: str, target_host: str, target_port: int | None) -> bool:
+    entry = token.strip()
+    if not entry:
+        return False
+    if entry == "*":
+        return True
+    entry_host, entry_port = _parse_no_proxy_token(entry)
+    if not entry_host:
+        return False
+    if entry_port is not None and target_port is not None and entry_port != target_port:
+        return False
+    try:
+        target_addr = ipaddress.ip_address(target_host)
+        try:
+            return target_addr in ipaddress.ip_network(entry_host, strict=False)
+        except ValueError:
+            return False
+    except ValueError:
+        pass
+    domain = entry_host.lstrip(".")
+    return target_host == domain or target_host.endswith(f".{domain}")
+
+
+def _filter_no_proxy_entries(env: dict[str, str], server_url: str) -> list[str]:
+    target_host, target_port = _extract_host_port(server_url)
+    seen: set[str] = set()
+    kept: list[str] = []
+    for var in ("NO_PROXY", "no_proxy"):
+        raw = env.get(var, "")
+        for item in raw.split(","):
+            token = item.strip()
+            if not token or token in seen:
+                continue
+            seen.add(token)
+            if _matches_no_proxy(token, target_host, target_port):
+                continue
+            kept.append(token)
+    return kept
+
+
+def prepare_environment(data_dir: Path, server_url: str | None = None) -> dict[str, str]:
     env = os.environ.copy()
     if not env.get("HTTP_PROXY") and not env.get("http_proxy"):
         for key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
             env[key] = DEFAULT_PROXY
-    if not env.get("NO_PROXY") and not env.get("no_proxy"):
+    if server_url:
+        kept = _filter_no_proxy_entries(env, server_url)
+        for loop in ("localhost", "127.0.0.1", "::1"):
+            if loop not in kept:
+                kept.append(loop)
+        env["NO_PROXY"] = env["no_proxy"] = ",".join(kept)
+    elif not env.get("NO_PROXY") and not env.get("no_proxy"):
         env["NO_PROXY"] = env["no_proxy"] = "localhost,127.0.0.1,::1"
     token_file = data_dir / "auth-token"
     if token_file.is_file():
@@ -301,7 +379,7 @@ def main(argv: list[str]) -> int:
         child_command(bridge_bin, str(data_dir), options["server-url"]),
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
-        env=prepare_environment(data_dir),
+        env=prepare_environment(data_dir, options["server-url"]),
     )
     assert child.stdin is not None and child.stdout is not None
     threading.Thread(target=pump, args=(child.stdout,), daemon=True).start()
