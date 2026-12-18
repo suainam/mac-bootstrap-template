@@ -266,7 +266,7 @@ def test_external_urls_unverified_and_mailto_ignored_javascript_rejected(tmp_pat
                 "tech.md",
                 "biz.md",
                 "https://example.invalid/x",
-                "mailto:a@example.invalid",
+                "mailto:a@example.com",
                 "tel:123",
             ),
         },

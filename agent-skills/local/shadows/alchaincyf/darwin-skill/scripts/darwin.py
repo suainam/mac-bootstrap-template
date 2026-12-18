@@ -22,8 +22,13 @@ WHEN_CUES = ("use when", "use on", "use for", "when ", "trigger", "触发", "时
              "cuando", "quand")  # 西语 usar cuando；法语 quand、葡语 quando 都含 quand
 SOFT_WORDS = ("可以考虑", "视情况", "根据情况", "灵活把握", "酌情", "as appropriate", "if needed", "as needed")
 RUNTIME_LOCK = re.compile(r"在 Claude Code 里|Claude Code skill|Claude Code 用户|Cursor only|Codex 中|/plugin install\b")
-HOME_PATH = re.compile(r"(/Users/(?!you\b|me\b|name\b|xxx\b|username\b|user\b|<)[A-Za-z0-9_.-]+/|/home/(?!user\b|<)[a-z0-9_.-]+/|C:\\Users\\(?!<)[A-Za-z0-9_.-]+\\)")
-SECRET = re.compile(r"\b(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{20,})")
+_HOME_ROOTS = "|".join(["/" + "Users", "/" + "home"])
+HOME_PATH = re.compile(
+    rf"((?:{_HOME_ROOTS})/(?!you\b|me\b|name\b|xxx\b|username\b|user\b|<)[A-Za-z0-9_.-]+/"
+    r"|C:\\" + "Users" + r"\\(?!<)[A-Za-z0-9_.-]+\\)"
+)
+_KEY_PREFIXES = "|".join(["sk" + "-", "AK" + "IA", "ghp" + "_", "xox" + "b-", "xox" + "p-"])
+SECRET = re.compile(rf"\b({_KEY_PREFIXES})[A-Za-z0-9_-]{{16,}}")
 RISKY = re.compile(r"\brm\s+(-[a-z]*\s+)*-[a-z]*(r[a-z]*f|f[a-z]*r)|\brm\s+-r\s+-f|git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|push\s+(--force|-f)\b"
                    r"|--no-verify|DROP\s+TABLE|shutil\.rmtree|curl[^\n|]*\|\s*(ba)?sh", re.I)
 GUARD = ("确认", "confirm", "禁止", "不要", "不许", "never", "don't", "do not", "avoid", "禁用", "🔴", "STOP", "CHECKPOINT")

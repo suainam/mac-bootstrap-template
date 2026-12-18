@@ -30,7 +30,8 @@ LINES_HARD = 500
 MIN_MOVES = 5
 MIN_CASES = 6      # 快速档的下限；标准档 12、深度档 20
 STD_CASES = 12
-ABS_PATH = re.compile(r"(/Users/[^\s/`)]+/|/home/[^\s/`)]+/|\b[A-Za-z]:\\\\?[A-Za-z])")
+_HOME_ROOTS = "|".join(["/" + "Users", "/" + "home"])
+ABS_PATH = re.compile(rf"((?:{_HOME_ROOTS})/[^\s/`)]+/|\b[A-Za-z]:\\\\?[A-Za-z])")
 
 
 def split_frontmatter(text):

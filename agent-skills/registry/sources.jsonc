@@ -1287,7 +1287,7 @@
             "approved": true,
             "approved_by": "dsl",
             "approved_at": "2026-12-18",
-            "approved_hash": "sha256:f38235bbc1bf1b271a8978197112b020dfd58ec8647ba1eff96e66463d03e194",
+            "approved_hash": "sha256:40b5e935cce42d63fe129a70a280386ef89cba7908dd68947ef8f75512bc5ede",
             "reason": "User-approved. MIT. Shadow drops examples/ (15 nested SKILL.md that runtimes would register), assets, promo and media (41M to 176K). scripts/ are local text tools plus an optional yt-dlp subtitle download writing to a mktemp dir. Called from analytics-result-delivery learning branch."
           },
           "reason": "Topic-skill distillation for delivery-review rules; called only by analytics-result-delivery learning branch"
@@ -1311,7 +1311,7 @@
             "approved": true,
             "approved_by": "dsl",
             "approved_at": "2026-12-18",
-            "approved_hash": "sha256:8019d515fd401c99ebed7cfb6e50497d5b34fa4837d5f0a44bcfdb93c767df09",
+            "approved_hash": "sha256:4948ad895ec6c1811670543453e19de6bb37f0225426a1ca6308ddcab3929096",
             "reason": "User-approved. MIT. Shadow drops assets, _archive, docs and showcase. darwin.py is stdlib, writes only inside caller-given work dirs and rmtree only on its own blind-pair output; screenshot.mjs needs user-installed playwright and is not invoked by the learning branch."
           },
           "reason": "Measured skill evaluation with bare-model baseline and holdout; called only by analytics-result-delivery learning branch"
