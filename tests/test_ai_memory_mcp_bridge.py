@@ -194,3 +194,24 @@ def test_server_url_fails_closed_without_config(monkeypatch, tmp_path: Path):
 def test_no_private_address_is_hardcoded():
     source = (ROOT / "scripts" / "ai-memory-mcp-bridge.py").read_text()
     assert not re.search(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b", source)
+
+
+def test_prepare_environment_strips_target_cidr_from_no_proxy(tmp_path, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "localhost,127.0.0.1,198.51.100.0/24,.example.com")
+    monkeypatch.setenv("no_proxy", "localhost,127.0.0.1,198.51.100.0/24,.example.com")
+    env = bridge.prepare_environment(tmp_path, "http://198.51.100.14:30025")
+    assert env["NO_PROXY"] == "localhost,127.0.0.1,.example.com,::1"
+    assert env["no_proxy"] == "localhost,127.0.0.1,.example.com,::1"
+
+
+def test_prepare_environment_hardened_no_proxy_edges(tmp_path, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "*,198.51.100.14:30025,.Example.COM")
+    monkeypatch.setenv("no_proxy", "localhost")
+    env = bridge.prepare_environment(tmp_path, "http://198.51.100.14:30025")
+    assert env["NO_PROXY"] == env["no_proxy"]
+    items = env["NO_PROXY"].split(",")
+    assert "*" not in items
+    assert "198.51.100.14:30025" not in items
+    assert ".Example.COM" in items
+    for loop in ("localhost", "127.0.0.1", "::1"):
+        assert loop in items
