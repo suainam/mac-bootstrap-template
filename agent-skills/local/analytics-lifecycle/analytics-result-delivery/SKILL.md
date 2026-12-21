@@ -20,6 +20,7 @@ description: Deliver analytics results as the single stage-five entry. Use for t
 | Excel、CSV、数仓明细导出与回读 | [明细交付](branches/tabular-delivery.md) |
 | 决策报告：要批准、选方案、授权执行 | `business-delivery-review` 决策模式 + [业务简报](branches/briefing/guide.md) |
 | 汇报展示：述职、进度、成果通报 | `business-delivery-review` 汇报模式 + [业务简报](branches/briefing/guide.md) |
+| 交付前对抗审查：逐项查事实、交付与受众表达 | [业务交付对抗审查](branches/business-review.md) |
 | 从交付物提炼规则或优化工作流 | [受控学习](branches/learning.md) |
 
 两种业务报告按「读者是否要签字」区分。技术版覆盖数据、计算、复核与限制；受众按岗位、熟悉度、决策权限和已确认反馈描述，年龄仅作背景。
@@ -33,6 +34,8 @@ description: Deliver analytics results as the single stage-five entry. Use for t
 业务正文在[业务简报分支](branches/briefing/guide.md)按六问编排，写法标准读 `business-delivery-review`；技术正文按模板写清背景、结论、证据与行动。
 
 完成标准：读者能复述为何选此方案、何时改选、证据在哪；每个决策数字可回溯，示例与实测可辨。
+
+涉及生产节点改造的交接文档，按[交接范例](examples/golden_development_handoff.md)取 frontmatter、章节脉络与验收 SQL 结构；范例只定格式，不引入具体需求数字。
 
 ### 2. 生成默认 MD + HTML 双交付（技术版、汇报版各一份）
 

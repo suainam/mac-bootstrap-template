@@ -249,6 +249,8 @@ def test_delivery_is_single_entry_with_branches() -> None:
         "branches/tabular-delivery.md",
         "branches/briefing/guide.md",
         "branches/learning.md",
+        "branches/business-review.md",
+        "examples/golden_development_handoff.md",
         "references/DELIVERY_MANIFEST.md",
     ):
         assert branch in content, branch
