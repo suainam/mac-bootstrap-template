@@ -146,6 +146,28 @@ def test_dry_run_reports_without_touching_files(monkeypatch, tmp_path: Path):
     finally:
         sys.argv = argv
     assert rc == 1, "stale entries make the read-only gate fail"
+
+def test_dry_run_allows_queued_entries_at_canonical_endpoint(monkeypatch, tmp_path: Path):
+    data_dir = tmp_path / "data"
+    spool_dir = data_dir / "hook-spool"
+    spool_dir.mkdir(parents=True)
+    entry = spool_dir / "1.json"
+    original = {"url": "http://primary:30025/hook", "body": "{}"}
+    entry.write_text(json.dumps(original))
+
+    monkeypatch.setattr(spool, "canonical_server", lambda: "http://primary:30025")
+    monkeypatch.setattr(spool, "proxy_url", lambda: None)
+    monkeypatch.setattr(spool, "deliver", lambda entry, proxy: pytest.fail("dry-run must not deliver"))
+
+    import sys
+
+    argv = sys.argv
+    sys.argv = ["spool", "--data-dir", str(data_dir), "--dry-run", "--json"]
+    try:
+        rc = spool.main()
+    finally:
+        sys.argv = argv
+    assert rc == 0, "canonical queued entries are normal during active sessions"
     assert json.loads(entry.read_text()) == original
 
 

@@ -23,7 +23,8 @@ Invariants
   response consumes an entry. Losing memory is worse than a growing backlog.
 * Rewrite is atomic (tmp + rename), so a concurrently draining extension never
   reads a torn file.
-* `--dry-run` is read-only and is what `make memory-check` uses to fail loudly.
+* `--dry-run` is read-only and is what `make memory-check` uses to fail loudly
+  when entries point at a stale endpoint; canonical queued entries are normal.
 
 Usage
 -----
@@ -334,7 +335,7 @@ def main() -> int:
             print(f"  total  {remaining} queued")
 
     if args.dry_run:
-        return 1 if (stale or remaining) else 0
+        return 1 if stale else 0
     return 1 if remaining else 0
 
 
