@@ -45,6 +45,7 @@ await client.call("eval", { expr }, { tabId });         // tabId 是第三参
 | G 测试工作台批量执行与阶段流转 | QA 用例面板、冒烟与系统测试流转 | `references/interaction-patterns-def.md#模式-g` |
 | H SSO 账号密码登录 | 内网统一认证网关 | `references/interaction-patterns-def.md#模式-h` |
 | I PRD 直写与评分审计 | AI 产品工作台 PRD 达标 | `references/interaction-patterns-def.md#模式-i` |
+| J 排行榜驳回批量申诉 | tech-committee 积分申诉多条驳回记录批量提交 | `references/interaction-patterns-def.md#模式-j` |
 
 ### 模式 A：结构化表单批量填充
 
@@ -112,6 +113,7 @@ resp, key = send_jev(
 | `scripts/test_case_runner.mjs` | 测试工作台用例推进与阶段流转确认；选择器集中在 `SELECTORS` |
 | `scripts/form_injector.mjs` | 受控注入与单实例断言 |
 | `scripts/typesafe_jev.py` | 双 key 回退的 Jev 客户端 |
+| `scripts/ranking_appeals_batch.mjs` | 排行榜驳回批量申诉：关键词匹配 + textarea 注入 + 回执校验 |
 
 ## 排障
 

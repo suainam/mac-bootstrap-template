@@ -154,6 +154,27 @@
         }
       }
     },
+    "makarkee-de-ai-writing": {
+      "type": "external",
+      "fetcher": "skills.sh",
+      "ref": "https://github.com/makarkee/de-ai-writing",
+      "skills": {
+        "de-ai-writing": {
+          "agents": ["codex"],
+          "audit": {
+            "allow_unaudited": true
+          },
+          "gate": {
+            "manual_approval": true,
+            "approved": true,
+            "approved_by": "user-requested-install",
+            "approved_at": "2026-12-15",
+            "approved_hash": "sha256:3fc3a20bb17f0131709e964366c435af0aa85816c150ad4cc665ae66f47894fb",
+            "reason": "User requested Codex installation only. Reviewed single Markdown file, no scripts or external actions. Upstream 361e6e95177456e9db1c21783d5abab250360d44."
+          }
+        }
+      }
+    },
     "vercel-skills": {
       "type": "external",
       "fetcher": "skills.sh",

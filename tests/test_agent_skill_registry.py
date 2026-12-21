@@ -147,3 +147,14 @@ def test_data_hub_readme_mentions_knowledge_record_for_live_push():
     assert "knowledge-record" in readme_text
     assert "knowledge-lifecycle-manager record" in readme_text
     assert "live record contract" in readme_text
+
+
+def test_de_ai_writing_codex_installation():
+    registry = load_sources()
+    source = registry["sources"]["makarkee-de-ai-writing"]
+    skill = source["skills"]["de-ai-writing"]
+    assert source["ref"] == "https://github.com/makarkee/de-ai-writing"
+    assert skill.get("distribution_state", registry["defaults"]["external"]["distribution_state"]) == "enabled"
+    assert skill["agents"] == ["codex"]
+    assert skill["gate"]["approved"] is True
+    assert skill["gate"]["approved_hash"] == "sha256:3fc3a20bb17f0131709e964366c435af0aa85816c150ad4cc665ae66f47894fb"
