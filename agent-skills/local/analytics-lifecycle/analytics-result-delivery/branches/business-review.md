@@ -25,7 +25,7 @@
 
 ## 3. 表达审查
 
-按 `business-delivery-review` 取规则：共用 1–7；决策报告加 8–11；汇报展示加 12–15。逐条写通过或未通过，未通过附原文位置与最小改法。需要具体写法参照时读它的 `references/casebook.md`。
+按 `business-delivery-review` 取规则：共用 1–7；决策报告加 8–11；汇报展示加 12–15。逐条写通过或未通过，未通过附原文位置与最小改法。需要具体写法时读它的 `references/casebook.md`；脱敏结构示例见[审查示例](../examples/business_review_cases.md)。真实语料留在私有 `review-corpus`，不分发。
 
 从读者真实职责提出最强反问：
 
