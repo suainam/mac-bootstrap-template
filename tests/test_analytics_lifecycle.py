@@ -233,62 +233,56 @@ def test_historical_snapshot_and_non_store_tasks_keep_their_scope() -> None:
     assert "未授权项注明未执行" in delivery
 
 
-def test_business_briefing_skill_is_registered_and_self_contained() -> None:
-    """Stage-five business briefing must answer the six questions without duplicating delivery."""
-    name = "analytics-business-briefing"
+def test_delivery_is_single_entry_with_branches() -> None:
+    """Briefing, tabular, review and learning are branches of one registered entry, not separate skills."""
     registry = load_registry(ROOT / "agent-skills/registry/sources.jsonc")
-    key = ("local-analytics-lifecycle", name)
-    assert key in registry.skills, f"Skill {name} not registered in sources.jsonc"
-    ref = registry.skills[key]
-    assert ref.source_type == "internal"
-    assert ref.scope == "global", f"{name} must be globally distributed"
-    assert list(ref.agents) == [
-        "claude",
-        "codex",
-        "opencode",
-        "reasonix",
-        "antigravity",
-        "cross-agent",
-    ]
+    registered = {name for (_, name) in registry.skills}
+    for legacy in ("analytics-business-briefing", "analytics-tabular-delivery"):
+        assert legacy not in registered, f"{legacy} must not be registered separately"
+        link = LIFECYCLE_ROOT / legacy
+        assert link.is_symlink() and link.resolve() == (LIFECYCLE_ROOT / "analytics-result-delivery").resolve()
 
-    skill_dir = LIFECYCLE_ROOT / name
-    assert validate_skill_dir(skill_dir, name) == []
+    skill_dir = LIFECYCLE_ROOT / "analytics-result-delivery"
+    assert validate_skill_dir(skill_dir, "analytics-result-delivery") == []
     content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-    frontmatter = content.split("---", 2)[1]
-    description_line = next(line for line in frontmatter.splitlines() if line.startswith("description:"))
-    description = description_line.split(":", 1)[1].strip()
-    assert "brief" in description.lower()
-    assert "阶段五" in description
-    assert "业务负责人" in description
-    assert len(description) <= 1024
+    for branch in (
+        "branches/tabular-delivery.md",
+        "branches/briefing/guide.md",
+        "branches/learning.md",
+        "references/DELIVERY_MANIFEST.md",
+    ):
+        assert branch in content, branch
+        assert (skill_dir / branch).is_file(), branch
 
-    for question in [
-        "为什么需要",
-        "为何选此呈现",
-        "证据从哪来",
-        "如何验证",
-        "如何 rollout",
-        "业务据此作何决定",
-    ]:
-        assert question in content, question
+    # 业务报告规则单源：入口与审查分支都指向 business-delivery-review，不各自维护画像
+    review = (skill_dir / "branches/business-review.md").read_text(encoding="utf-8")
+    assert "business-delivery-review" in content
+    assert "business-delivery-review" in review
+    review_skill = ROOT / "agent-skills/local/product-strategy/business-delivery-review/SKILL.md"
+    assert review_skill.is_file()
+    assert ("local-product-strategy", "business-delivery-review") in registry.skills
 
-    steps = content.split("## 执行步骤", 1)[1].split("\n## ", 1)[0]
-    step_blocks = [block for block in steps.split("\n### ")[1:] if block.strip()]
-    assert len(step_blocks) >= 3
-    for block in step_blocks:
-        assert "完成标准：" in block, block
-
-    assert "analytics-result-delivery" in content
-    assert "不重复" in content or "不接管" in content
-
-    pointers = re.findall(r"\]\(([^)]+)\)", content)
-    pointers += re.findall(r"`((?:scripts|references|examples|templates)/[^`]+)`", content)
-    assert pointers, "briefing skill must disclose at least one reference"
-    for pointer in pointers:
+    briefing = skill_dir / "branches/briefing"
+    guide = (briefing / "guide.md").read_text(encoding="utf-8")
+    for question in ["为什么需要", "为何选此呈现", "证据从哪来", "如何验证", "如何 rollout", "业务据此作何决定"]:
+        assert question in guide, question
+    for pointer in re.findall(r"\]\(([^)]+)\)", guide):
         if "://" not in pointer:
-            assert (skill_dir / pointer.split("#", 1)[0]).is_file(), pointer
+            assert (briefing / pointer.split("#", 1)[0]).exists(), pointer
 
-    example = (skill_dir / "examples/golden_business_briefing.md").read_text(encoding="utf-8")
-    assert "## 新手六问" in example
+    example = (briefing / "examples/golden_business_briefing.md").read_text(encoding="utf-8")
     for term in ["Demand-32997", "梅州", "陈列", "60 套"]:
         assert term not in example, f"example leaked project-specific content: {term}"
+
+
+def test_learning_tools_are_registered_as_trimmed_shadows() -> None:
+    """Nuwa and Darwin run from reviewed shadows; nested example SKILL.md files must not be shipped."""
+    registry = load_registry(ROOT / "agent-skills/registry/sources.jsonc")
+    for name in ("huashu-nuwa", "darwin-skill"):
+        refs = [ref for (_, skill_name), ref in registry.skills.items() if skill_name == name]
+        assert len(refs) == 1, name
+        ref = refs[0]
+        assert ref.source_type == "external" and ref.local_shadow_path is not None
+        assert ref.gate.approved and ref.gate.approved_hash
+        shadow = ROOT / ref.local_shadow_path
+        assert [p.relative_to(shadow).as_posix() for p in shadow.rglob("SKILL.md")] == ["SKILL.md"]

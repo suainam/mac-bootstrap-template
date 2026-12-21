@@ -194,13 +194,13 @@ def _filter_no_proxy_entries(env: dict[str, str], server_url: str) -> list[str]:
     for var in ("NO_PROXY", "no_proxy"):
         raw = env.get(var, "")
         for item in raw.split(","):
-            token = item.strip()
-            if not token or token in seen:
+            proxy_entry = item.strip()
+            if not proxy_entry or proxy_entry in seen:
                 continue
-            seen.add(token)
-            if _matches_no_proxy(token, target_host, target_port):
+            seen.add(proxy_entry)
+            if _matches_no_proxy(proxy_entry, target_host, target_port):
                 continue
-            kept.append(token)
+            kept.append(proxy_entry)
     return kept
 
 
