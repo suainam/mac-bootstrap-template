@@ -40,6 +40,15 @@ to another target is replaced, an existing regular file is moved to
 `<target>.pre-mac-bootstrap` first, and an already-present backup aborts the
 install.
 
+### Spool endpoint check
+
+The capture extension stores the endpoint with each queued event. The forwarder
+`scripts/ai-memory-spool-forward.py --dry-run` is read-only and exits nonzero
+only when entries still point at a non-canonical endpoint. A non-empty queue of
+canonical entries is normal while sessions are active. In the parent repository,
+the `memory-check` target uses this check; `memory-spool` retargets and delivers
+queued events.
+
 ## 2. Documentation content checks
 
 Documentation-only pushes used to skip every check. `scripts/check_docs.py`
