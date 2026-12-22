@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -466,6 +467,59 @@ def _risk_exceeds(actual: str, maximum: str) -> bool:
     return RISK_ORDER.get(actual.upper(), 99) > RISK_ORDER.get(maximum.upper(), 99)
 
 
+def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
+    """Run the pinned NVIDIA static scanner and return a fail-closed audit result."""
+    timeout = int(os.environ.get("SKILLSPECTOR_TIMEOUT", "120"))
+    scanner = os.environ.get("SKILLSPECTOR_BIN", "skillspector")
+    try:
+        version = subprocess.run([scanner, "--version"], text=True, capture_output=True, check=False, timeout=10)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        raise RegistryError("NVIDIA SkillSpector 2.14.0 is required; run make skillspector-install") from exc
+    if version.returncode != 0 or version.stdout.strip() != "SkillSpector v2.14.0":
+        raise RegistryError("NVIDIA SkillSpector 2.14.0 is required; run make skillspector-install")
+    with tempfile.TemporaryDirectory(prefix="skillspector-") as temp_dir:
+        report_path = Path(temp_dir) / "report.json"
+        command = [
+            scanner,
+            "scan",
+            str(path),
+            "--no-llm",
+            "--format",
+            "json",
+            "--output",
+            str(report_path),
+        ]
+        try:
+            completed = subprocess.run(
+                command, text=True, capture_output=True, check=False, timeout=timeout
+            )
+        except FileNotFoundError as exc:
+            raise RegistryError("NVIDIA SkillSpector 2.14.0 is required; run make skillspector-install") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise RegistryError(f"SkillSpector timed out after {timeout}s") from exc
+        if not report_path.is_file():
+            raise RegistryError(
+                f"SkillSpector failed ({completed.returncode}) without a JSON report: "
+                f"{completed.stderr.strip() or completed.stdout.strip()}"
+            )
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RegistryError(f"SkillSpector produced an invalid JSON report: {exc}") from exc
+
+    completeness = report.get("analysis_completeness", {})
+    risk_level = str(report.get("risk_assessment", {}).get("severity", "")).upper()
+    if completed.returncode not in (0, 1):
+        raise RegistryError(f"SkillSpector failed with exit code {completed.returncode}")
+    if not report.get("execution_successful") or not completeness.get("is_complete"):
+        raise RegistryError("SkillSpector report is incomplete or unsuccessful")
+    if risk_level not in RISK_ORDER:
+        raise RegistryError(f"SkillSpector report has invalid risk severity: {risk_level or 'missing'}")
+    status = "fail" if _risk_exceeds(risk_level, skill.audit.max_risk) else "pass"
+    raw = {"risk_assessment": report["risk_assessment"], "analysis_completeness": completeness}
+    return AuditResult(status=status, risk_level=risk_level, source="NVIDIA SkillSpector 2.14.0", raw=raw)
+
+
 def evaluate_gate(
     skill: SkillRef,
     inspection: SkillInspection,
@@ -476,7 +530,7 @@ def evaluate_gate(
         reasons.append("missing SKILL.md")
     if skill.source_type == "external" and inspection.has_scripts and not skill.audit.allow_scripts:
         reasons.append("scripts present but audit.allow_scripts is false")
-    if skill.audit.required:
+    if skill.audit.required or (audit is not None and audit.source.startswith("NVIDIA SkillSpector")):
         if audit is None:
             if not skill.audit.allow_unaudited:
                 reasons.append("audit required but no audit result is available")
@@ -539,6 +593,7 @@ def promote_external_bundle(
 
     promoted: list[str] = []
     blocked: list[str] = []
+    audits: dict[str, AuditResult] = {}
     registered = {
         skill.name: skill
         for skill in registry.skills.values()
@@ -554,7 +609,9 @@ def promote_external_bundle(
             blocked.append(f"{entry.name}:missing")
             continue
         inspection = inspect_skill_content(source)
-        decision = evaluate_gate(skill, inspection, audit=None)
+        audit = scan_skill_security(skill, source)
+        audits[entry.name] = audit
+        decision = evaluate_gate(skill, inspection, audit=audit)
         current = active_root / entry.relative_path
         auto_update = (
             current.is_dir()
@@ -606,6 +663,7 @@ def promote_external_bundle(
             "source": bundle.source_id,
             "promoted": list(result.promoted),
             "blocked": list(result.blocked),
+            "skillspector": {name: audit.raw for name, audit in audits.items()},
         },
         registry,
         root,
@@ -682,7 +740,8 @@ def promote_external_skill(
         raise RegistryError(f"non-bundle candidate is unavailable: {skill.source_id}/{skill.name}")
 
     inspection = inspect_skill_content(candidate)
-    decision = evaluate_gate(skill, inspection, audit=None)
+    audit = scan_skill_security(skill, candidate)
+    decision = evaluate_gate(skill, inspection, audit=audit)
     active = root / skill.quarantine_path
     auto_update = (
         active.is_dir()
@@ -725,6 +784,7 @@ def promote_external_skill(
                 "skill": skill.name,
                 "promoted": list(result.promoted),
                 "blocked": list(result.blocked),
+                "skillspector": audit.raw,
             },
             registry,
             root,

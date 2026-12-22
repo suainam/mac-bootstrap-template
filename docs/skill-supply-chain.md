@@ -84,6 +84,9 @@ make skill-audit SOURCE=vercel-skills SKILL=find-skills
 make skill-diff SOURCE=vercel-skills SKILL=find-skills
 ```
 
+The `skill-promote`, `skill-update`, `skill-update-skills`, `skill-ensure-*`,
+and `skill-refresh` Make targets depend on this installer. Direct CLI promotion
+also checks the exact scanner version and fails closed if it is unavailable.
 Use `skill-fetch-bundle` for a source that declares bundle management; the
 single-skill fetch command rejects those sources to prevent a second workflow.
 

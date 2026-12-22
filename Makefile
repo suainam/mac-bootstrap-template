@@ -403,24 +403,24 @@ skill-fetch-bundle:
 	$(PYTHON) scripts/skill_supply_chain.py fetch-bundle --source "$(SOURCE)"
 
 ## 4.13 Agent | skill-ensure-bundles | Fetch missing enabled bundles before distribution
-skill-ensure-bundles:
+skill-ensure-bundles: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py ensure-bundles
 
 ## 4.13b Agent | skill-ensure-skills | Promote staged non-bundle candidates missing quarantine source
-skill-ensure-skills:
+skill-ensure-skills: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py ensure-skills
 
 ## 4.14 Agent | skill-promote | Promote a staged bundle (SOURCE=id) or non-bundle skill (SOURCE=id SKILL=name)
-skill-promote:
+skill-promote: skillspector-install
 	@test -n "$(SOURCE)" || (echo "Usage: make skill-promote SOURCE=bundle-id [SKILL=name]" >&2; exit 2)
 	$(PYTHON) scripts/skill_supply_chain.py promote --source "$(SOURCE)" $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15 Agent | skill-update | Fetch + safely promote updates: SOURCE=id [SKILL=name]
-skill-update:
+skill-update: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py update-bundles --source "$(or $(SOURCE),mattpocock-skills)" $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15b Agent | skill-update-skills | Fetch + safely promote non-bundle external skills: [SOURCE=id] [SKILL=name]
-skill-update-skills:
+skill-update-skills: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py update-skills $(if $(SOURCE),--source "$(SOURCE)",) $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15c Agent | skill-scan | Report enabled-skill source presence and approval drift
@@ -450,7 +450,7 @@ skill-snapshot:
 	$(PYTHON) scripts/skill_supply_chain.py snapshot --label "$${LABEL:-manual}"
 
 ## 4.21 Agent | skill-refresh | Validate + wire managed skills
-skill-refresh: skill-check skill-ensure-bundles skill-ensure-skills skill-distribute
+skill-refresh: skillspector-install skill-check skill-ensure-bundles skill-ensure-skills skill-distribute
 
 ## 4.23 Agent | system-upgrade | Interactive system + manifest-managed npm upgrade + safe skill refresh
 system-upgrade:

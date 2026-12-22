@@ -274,21 +274,27 @@ def cmd_audit(args: argparse.Namespace) -> int:
     if candidate.is_dir():
         source = candidate
     inspection = inspect_skill_content(source) if source and source.is_dir() else None
-    decision = evaluate_gate(skill, inspection, audit=None) if inspection else None
+    if inspection is None:
+        raise RegistryError(f"skill source is missing: {skill.source_id}/{skill.name}")
+    audit = scan_skill_security(skill, source)
+    decision = evaluate_gate(skill, inspection, audit=audit)
     write_run_log(
         {
             "event": "audit",
             "source": skill.source_id,
             "skill": skill.name,
-            "result": "pending",
-            "reasons": list(decision.reasons) if decision else ["missing quarantine path"],
-            "content_hash": inspection.content_hash if inspection else None,
+            "result": audit.status,
+            "risk_level": audit.risk_level,
+            "scanner": audit.source,
+            "reasons": list(decision.reasons),
+            "content_hash": inspection.content_hash,
+            "report": audit.raw,
         },
         registry,
         ROOT,
     )
-    print(f"audit recorded for {skill.source_id}/{skill.name}")
-    return 0
+    print(f"{audit.source}: {skill.source_id}/{skill.name} risk={audit.risk_level} status={audit.status}")
+    return 0 if decision.allowed else 1
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
