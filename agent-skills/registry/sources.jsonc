@@ -1696,6 +1696,18 @@
           ],
           "reason": "Vercel Labs browser automation CLI (vercel-labs/agent-browser 44.2k\u2605) with profile reuse, network capture, and daemon sessions; OMP eval browser fallback for cross-origin iframe access"
         },
+        "cua-background-browser": {
+          "scope": "global",
+          "agents": [
+            "claude",
+            "codex",
+            "opencode",
+            "reasonix",
+            "antigravity",
+            "cross-agent"
+          ],
+          "reason": "cua-driver 后台浏览器通用方案：专用持久化隔离 profile、登录态转移、agent-browser CDP 桥接与前台占用规避"
+        },
         "public-api-index": {
           "scope": "global",
           "agents": [
