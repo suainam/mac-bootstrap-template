@@ -14,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.skill_supply_chain import (  # noqa: E402
+    AuditResult,
     DEFAULT_REGISTRY,
     DEFAULT_TARGETS,
+    RegistryError,
     BundleCatalogEntry,
     build_health_report,
     discover_bundle_catalog,
@@ -31,9 +33,17 @@ from scripts.skill_supply_chain import (  # noqa: E402
     main,
     promote_external_bundle,
     promote_external_skill,
-
+    scan_skill_security,
     write_run_log,
 )
+
+
+@pytest.fixture(autouse=True)
+def stub_skill_security_scan(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "scripts.skill_intake.scan_skill_security",
+        lambda skill, path: AuditResult("pass", "LOW", "NVIDIA SkillSpector 2.14.0", {}),
+    )
 
 
 def test_enabled_bundle_is_not_refetched_when_catalog_and_sources_are_present(tmp_path: Path) -> None:
@@ -262,6 +272,67 @@ def write_registry_for_external(tmp_path: Path, skill: str, approved_hash: str |
         encoding="utf-8",
     )
     return registry_path
+
+
+def test_scan_skill_security_uses_complete_report_and_max_risk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry = load_registry(write_registry_for_external(tmp_path, "safe"))
+    skill = registry.skills[("external", "safe")]
+    report = {
+        "execution_successful": True,
+        "analysis_completeness": {"is_complete": True},
+        "risk_assessment": {"severity": "LOW"},
+    }
+
+    def fake_run(command, **kwargs):
+        if command[-1] == "--version":
+            return SimpleNamespace(returncode=0, stdout="SkillSpector v2.14.0", stderr="")
+        output_path = Path(command[command.index("--output") + 1])
+        output_path.write_text(json.dumps(report), encoding="utf-8")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("scripts.skill_intake.subprocess.run", fake_run)
+    result = scan_skill_security(skill, tmp_path)
+    assert result.status == "pass"
+    assert result.risk_level == "LOW"
+
+    report["risk_assessment"]["severity"] = "HIGH"
+    result = scan_skill_security(skill, tmp_path)
+    assert result.status == "fail"
+    assert result.risk_level == "HIGH"
+
+
+def test_scan_skill_security_rejects_incomplete_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    registry = load_registry(write_registry_for_external(tmp_path, "safe"))
+    skill = registry.skills[("external", "safe")]
+
+    def fake_run(command, **kwargs):
+        if command[-1] == "--version":
+            return SimpleNamespace(returncode=0, stdout="SkillSpector v2.14.0", stderr="")
+        Path(command[command.index("--output") + 1]).write_text(
+            json.dumps({"execution_successful": True, "analysis_completeness": {"is_complete": False}, "risk_assessment": {"severity": "LOW"}}),
+            encoding="utf-8",
+        )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("scripts.skill_intake.subprocess.run", fake_run)
+    with pytest.raises(RegistryError, match="incomplete or unsuccessful"):
+        scan_skill_security(skill, tmp_path)
+
+
+def test_scan_skill_security_fails_closed_on_scanner_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    registry = load_registry(write_registry_for_external(tmp_path, "safe"))
+    skill = registry.skills[("external", "safe")]
+
+    def fail_run(command, **kwargs):
+        if command[-1] == "--version":
+            return SimpleNamespace(returncode=0, stdout="SkillSpector v2.14.0", stderr="")
+        return SimpleNamespace(returncode=2, stdout="", stderr="scanner failure")
+
+    monkeypatch.setattr("scripts.skill_intake.subprocess.run", fail_run)
+    with pytest.raises(RegistryError, match="without a JSON report"):
+        scan_skill_security(skill, tmp_path)
 
 
 def test_gate_blocks_external_skill_with_scripts_when_scripts_not_allowed(tmp_path: Path):

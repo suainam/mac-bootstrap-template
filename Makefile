@@ -16,7 +16,7 @@ DISPATCH_SOURCE ?= $(HOME)/.local/src/Dispatch
 .PHONY: help bootstrap check check-parallel repo-check repo-check-serial repo-check-parallel machine-check ci syntax-check pytest pytest-machine pytest-parallel pytest-all neat-freak-ci doctor clean-cache clean-cache-aggressive cache-report \
 	install-cache-agent organize-downloads install-downloads-agent install-maintenance-agents unload-maintenance-agents system-patrol \
 	install-antigravity-cli install agent-sync agent-tools agent-apply agent-refresh agent-rules-audit \
-	skill-plan skill-fetch skill-fetch-bundle skill-ensure-bundles skill-ensure-skills skill-promote skill-update skill-update-skills skill-audit skill-diff skill-distribute skill-reconcile skill-snapshot skill-refresh skill-scan skill-check system-upgrade prompt-sync prompt-index prompt-list prompt-mcp security-scan \
+	skill-plan skill-fetch skill-fetch-bundle skill-ensure-bundles skill-ensure-skills skill-promote skill-update skill-update-skills skill-audit skill-diff skill-distribute skill-reconcile skill-snapshot skill-refresh skill-scan skill-check skillspector-install system-upgrade prompt-sync prompt-index prompt-list prompt-mcp security-scan \
 	package-migrate \
  	omp-extensions dispatch-install dispatch-upgrade dispatch-status dispatch-doctor dispatch-uninstall \
 	render-configs private-sync privacy-audit privacy-audit-history export-public publish-public \
@@ -391,6 +391,10 @@ agent-refresh: agent-sync agent-tools omp-extensions
 skill-plan:
 	$(PYTHON) scripts/skill_supply_chain.py plan
 
+## 4.10a Agent | skillspector-install | Install pinned NVIDIA SkillSpector
+skillspector-install:
+	./scripts/install-skillspector.sh
+
 ## 4.11 Agent | skill-fetch | Fetch one non-bundle external skill: SOURCE=id SKILL=name
 skill-fetch:
 	@test -n "$(SOURCE)" || (echo "Usage: make skill-fetch SOURCE=id SKILL=name" >&2; exit 2)
@@ -403,24 +407,24 @@ skill-fetch-bundle:
 	$(PYTHON) scripts/skill_supply_chain.py fetch-bundle --source "$(SOURCE)"
 
 ## 4.13 Agent | skill-ensure-bundles | Fetch missing enabled bundles before distribution
-skill-ensure-bundles:
+skill-ensure-bundles: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py ensure-bundles
 
 ## 4.13b Agent | skill-ensure-skills | Promote staged non-bundle candidates missing quarantine source
-skill-ensure-skills:
+skill-ensure-skills: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py ensure-skills
 
 ## 4.14 Agent | skill-promote | Promote a staged bundle (SOURCE=id) or non-bundle skill (SOURCE=id SKILL=name)
-skill-promote:
+skill-promote: skillspector-install
 	@test -n "$(SOURCE)" || (echo "Usage: make skill-promote SOURCE=bundle-id [SKILL=name]" >&2; exit 2)
 	$(PYTHON) scripts/skill_supply_chain.py promote --source "$(SOURCE)" $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15 Agent | skill-update | Fetch + safely promote updates: SOURCE=id [SKILL=name]
-skill-update:
+skill-update: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py update-bundles --source "$(or $(SOURCE),mattpocock-skills)" $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15b Agent | skill-update-skills | Fetch + safely promote non-bundle external skills: [SOURCE=id] [SKILL=name]
-skill-update-skills:
+skill-update-skills: skillspector-install
 	$(PYTHON) scripts/skill_supply_chain.py update-skills $(if $(SOURCE),--source "$(SOURCE)",) $(if $(SKILL),--skill "$(SKILL)",)
 
 ## 4.15c Agent | skill-scan | Report enabled-skill source presence and approval drift
@@ -450,7 +454,7 @@ skill-snapshot:
 	$(PYTHON) scripts/skill_supply_chain.py snapshot --label "$${LABEL:-manual}"
 
 ## 4.21 Agent | skill-refresh | Validate + wire managed skills
-skill-refresh: skill-check skill-ensure-bundles skill-ensure-skills skill-distribute
+skill-refresh: skillspector-install skill-check skill-ensure-bundles skill-ensure-skills skill-distribute
 
 ## 4.23 Agent | system-upgrade | Interactive system + manifest-managed npm upgrade + safe skill refresh
 system-upgrade:
