@@ -16,7 +16,7 @@ DISPATCH_SOURCE ?= $(HOME)/.local/src/Dispatch
 .PHONY: help bootstrap check check-parallel repo-check repo-check-serial repo-check-parallel machine-check ci syntax-check pytest pytest-machine pytest-parallel pytest-all neat-freak-ci doctor clean-cache clean-cache-aggressive cache-report \
 	install-cache-agent organize-downloads install-downloads-agent install-maintenance-agents unload-maintenance-agents system-patrol \
 	install-antigravity-cli install agent-sync agent-tools agent-apply agent-refresh agent-rules-audit \
-	skill-plan skill-fetch skill-fetch-bundle skill-ensure-bundles skill-ensure-skills skill-promote skill-update skill-update-skills skill-audit skill-diff skill-distribute skill-reconcile skill-snapshot skill-refresh skill-scan skill-check system-upgrade prompt-sync prompt-index prompt-list prompt-mcp security-scan \
+	skill-plan skill-fetch skill-fetch-bundle skill-ensure-bundles skill-ensure-skills skill-promote skill-update skill-update-skills skill-audit skill-diff skill-distribute skill-reconcile skill-snapshot skill-refresh skill-scan skill-check skillspector-install system-upgrade prompt-sync prompt-index prompt-list prompt-mcp security-scan \
 	package-migrate \
  	omp-extensions dispatch-install dispatch-upgrade dispatch-status dispatch-doctor dispatch-uninstall \
 	render-configs private-sync privacy-audit privacy-audit-history export-public publish-public \
@@ -390,6 +390,10 @@ agent-refresh: agent-sync agent-tools omp-extensions
 ## 4.10 Agent | skill-plan | Summarize skill registry and targets
 skill-plan:
 	$(PYTHON) scripts/skill_supply_chain.py plan
+
+## 4.10a Agent | skillspector-install | Install pinned NVIDIA SkillSpector
+skillspector-install:
+	./scripts/install-skillspector.sh
 
 ## 4.11 Agent | skill-fetch | Fetch one non-bundle external skill: SOURCE=id SKILL=name
 skill-fetch:

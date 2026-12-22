@@ -84,9 +84,15 @@ make skill-audit SOURCE=vercel-skills SKILL=find-skills
 make skill-diff SOURCE=vercel-skills SKILL=find-skills
 ```
 
+Install the pinned NVIDIA SkillSpector CLI with `make skillspector-install`.
 The `skill-promote`, `skill-update`, `skill-update-skills`, `skill-ensure-*`,
 and `skill-refresh` Make targets depend on this installer. Direct CLI promotion
 also checks the exact scanner version and fails closed if it is unavailable.
+`skill-audit` and every external-skill promotion run its static scanner; findings
+above that skill's `audit.max_risk`, incomplete reports, scanner errors, and
+timeouts block promotion. Reports are recorded in the skill-sync run log.
+The existing approved content hash still requires manual approval.
+
 Use `skill-fetch-bundle` for a source that declares bundle management; the
 single-skill fetch command rejects those sources to prevent a second workflow.
 
