@@ -1,0 +1,6 @@
+# Catppuccin 主题：跟随终端（Rex）的浅色/深色背景自动切换
+# flavors 由 `ya pkg add yazi-rs/flavors:catppuccin-mocha` 与
+# `ya pkg add yazi-rs/flavors:catppuccin-latte` 安装到 ~/.config/yazi/flavors/
+[flavor]
+dark = "catppuccin-mocha"
+light = "catppuccin-latte"

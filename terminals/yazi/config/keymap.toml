@@ -1,0 +1,16 @@
+# 在 Yazi 默认键位之上追加少量键位
+[mgr]
+prepend_keymap = [
+  { on = ["g", "w"], run = "cd ~/work", desc = "Go to ~/work" },
+  { on = ["g", "p"], run = "cd ~/work/projects", desc = "Go to ~/work/projects" },
+  { on = ["g", "r"], run = "shell -- ya emit reveal %h", desc = "Reveal hovered file" },
+  { on = ["g", "z"], run = "plugin zoxide", desc = "Jump via zoxide history" },
+  { on = "l", run = "plugin smart-enter", desc = "Enter the child directory, or open the file" },
+  { on = "T", run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
+  { on = "y", run = ["yank", "plugin clipboard -- --action=copy"], desc = "Yank selected files (copy)" },
+  { on = "x", run = ["yank --cut", "plugin clipboard -- --action=copy"], desc = "Yank selected files (cut)" },
+  { on = "<C-p>", run = "plugin clipboard -- --action=paste", desc = "Paste files from system clipboard" },
+  { on = "H", run = "plugin duckdb -1", desc = "DuckDB: scroll one column left" },
+  { on = "L", run = "plugin duckdb +1", desc = "DuckDB: scroll one column right" },
+  { on = "<F5>", run = "app:theme", desc = "Reload theme / flavor" },
+]

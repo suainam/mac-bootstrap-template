@@ -59,6 +59,27 @@ def test_makefile_checks_ghostty_font_repair_script():
     assert "ghostty-font-repair:" in content
     assert "$(MAKE) syntax-check" in content
 
+
+# ── Yazi config ───────────────────────────────────────────────────────
+
+def test_yazi_config_files_exist_and_installer_is_wired():
+    yazi_dir = os.path.join(TEMPLATE, "terminals", "yazi")
+    for name in ("yazi.toml", "keymap.toml", "theme.toml", "init.lua"):
+        assert os.path.isfile(os.path.join(yazi_dir, "config", name))
+    assert "terminals/yazi/install.sh" in open(os.path.join(TEMPLATE, "install.sh")).read()
+
+
+@pytest.mark.machine
+def test_yazi_config_linked_and_parsable():
+    import tomllib
+
+    target = os.path.expanduser("~/.config/yazi")
+    for name in ("yazi.toml", "keymap.toml", "theme.toml"):
+        path = os.path.join(target, name)
+        assert os.path.islink(path), f"{path} should be a symlink to the template config"
+        with open(path, "rb") as f:
+            tomllib.load(f)
+
 # ── SSH config ────────────────────────────────────────────────────────
 
 @pytest.mark.machine
@@ -86,5 +107,4 @@ def test_zshrc_defines_fzf_file_and_dir_launchers():
     assert "fd()" in content
     assert "fzf" in content
     assert "nvim" in content
-
 

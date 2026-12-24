@@ -19,14 +19,14 @@ trap cleanup_temporary_files EXIT
 
 case "$ACTION" in
   install|unload) ;;
-  *) echo "Usage: $0 [install|unload] [all|claude-daemon|cache-cleanup|downloads-organizer|system-patrol]" >&2; exit 2 ;;
+  *) echo "Usage: $0 [install|unload] [all|claude-daemon|cache-cleanup|downloads-organizer|system-patrol|theme-sync]" >&2; exit 2 ;;
 esac
 
 case "$SELECTION" in
   all)
-    LABELS=(claude-daemon cache-cleanup downloads-organizer system-patrol)
+    LABELS=(claude-daemon cache-cleanup downloads-organizer system-patrol theme-sync)
     ;;
-  claude-daemon|cache-cleanup|downloads-organizer|system-patrol)
+  claude-daemon|cache-cleanup|downloads-organizer|system-patrol|theme-sync)
     LABELS=("$SELECTION")
     ;;
   *) echo "Unknown maintenance agent: $SELECTION" >&2; exit 2 ;;
@@ -72,6 +72,7 @@ install_one() {
     cache-cleanup) script=clean-cache.sh ;;
     downloads-organizer) script=organize-downloads.sh ;;
     system-patrol) script=system-patrol.sh ;;
+    theme-sync) script=theme-watch.sh ;;
   esac
   plist_script="$BOOTSTRAP/scripts/$script"
 
