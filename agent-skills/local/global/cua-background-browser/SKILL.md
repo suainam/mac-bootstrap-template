@@ -10,7 +10,7 @@ cua-driver 自带的浏览器工具可以后台操作页面；当现有 Chrome �
 ## 1. 启动持久化隔离 profile
 
 ```bash
-export PATH=/Users/suai/.local/bin:/opt/homebrew/bin:$PATH
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 cua-driver call browser_prepare \
   '{"session":"<session>","allow_launch":true,"profile":{"mode":"isolated_named","name":"<profile-name>"}}'
 ```
@@ -52,7 +52,7 @@ agent-browser --session src --auto-connect state save /tmp/auth-state.json
 2. 读取 cua profile 的 `DevToolsActivePort` 第一行得到端口，用 agent-browser 连接同一隔离浏览器并加载状态：
 
 ```bash
-PORT=$(head -n 1 "/Users/suai/Library/Application Support/CuaDriver/BrowserProfiles/<profile-name>/DevToolsActivePort")
+PORT=$(head -n 1 "$HOME/Library/Application Support/CuaDriver/BrowserProfiles/<profile-name>/DevToolsActivePort")
 agent-browser --session iso connect "$PORT"
 agent-browser --session iso state load /tmp/auth-state.json
 agent-browser --session iso open '<target-url>'
