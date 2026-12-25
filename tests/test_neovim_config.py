@@ -1,5 +1,6 @@
 """Neovim configuration checks."""
 
+import json
 import os
 import pytest
 
@@ -78,3 +79,30 @@ def test_neovim_disables_spell_for_markdown():
     options_file = os.path.expanduser("~/.config/nvim/lua/config/options.lua")
     options_content = open(options_file).read()
     assert "vim.opt_local.spell = false" not in options_content
+
+
+def test_neovim_language_extras_and_lsp_servers():
+    lazyvim_file = os.path.expanduser("~/.config/nvim/lazyvim.json")
+    data = json.load(open(lazyvim_file))
+    extras = set(data["extras"])
+    assert {
+        "lazyvim.plugins.extras.formatting.prettier",
+        "lazyvim.plugins.extras.lang.markdown",
+        "lazyvim.plugins.extras.lang.python",
+        "lazyvim.plugins.extras.lang.sql",
+    } <= extras
+
+    languages_file = os.path.expanduser("~/.config/nvim/lua/plugins/languages.lua")
+    content = open(languages_file).read()
+    assert "html = {}" in content
+    assert "cssls = {}" in content
+    assert '"css"' in content
+
+
+def test_neovim_disables_sqlfluff_for_maxcompute_sql():
+    languages_file = os.path.expanduser("~/.config/nvim/lua/plugins/languages.lua")
+    content = open(languages_file).read()
+    assert 'for _, ft in ipairs({ "sql", "mysql", "plsql" }) do' in content
+    assert "opts.linters_by_ft[ft] = nil" in content
+    assert "opts.formatters_by_ft[ft] = nil" in content
+    assert "MaxCompute (ODPS)" in content

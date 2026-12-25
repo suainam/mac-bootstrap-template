@@ -29,7 +29,14 @@ return {
       show_help = "<f1>",
     },
     integrations = {
-      grep_in_directory = "telescope",
+      grep_in_directory = "snacks.picker",
+      grep_in_selected_files = "snacks.picker",
+      resolve_relative_path_implementation = function(args)
+        local Path = require("plenary.path")
+        local source = Path:new(args.source_dir)
+        local base = source:is_dir() and args.source_dir or source:parent().filename
+        return Path:new(args.selected_file):make_relative(base)
+      end,
     },
     log_level = vim.log.levels.OFF,
   },

@@ -144,6 +144,44 @@ Useful keys:
 - `Space i p`: upload clipboard image to ImgBed (`:ImgBedPaste`, built-in SHA256 dedup & timer)
 - `Space i o`: preview image under cursor using macOS QuickLook (`:ImgBedPreview`)
 - `Space u m`: toggle in-buffer Markdown rich render (`:RenderMarkdown toggle`)
+
+### Explorer sidebar and search
+
+- `Space e` / `Space E`: toggle the left explorer sidebar (project root / cwd)
+- Inside the sidebar: `j`/`k` move, `l` or `Enter` open file or expand folder,
+  `h` collapse folder, `a` add, `r` rename, `d` delete, `c`/`m` copy/move,
+  `y`/`p` yank/paste path, `H` toggle hidden files, `u` refresh, `?` show keys
+- Filter the sidebar list: press `/` or `i` to focus the filter input, type a
+  filename fragment, then `Enter` to open the selection; `Esc` or `q` closes
+- `Space /` inside the sidebar: grep file contents under the selected directory
+- Global pickers: `Space f f` find files, `Space f g` git files,
+  `Space s g` grep project, `Space /` grep project root,
+  `Space s B` grep open buffers, `Space ,` buffers, `Space f r` recent files
+- Inside a picker: type to filter, `Enter` open, `Esc` close, `?` show keys,
+  `Ctrl-s` split, `Ctrl-v` vertical split, `Ctrl-t` new tab
+
+## Language support
+
+Enabled via `config/lazyvim.json` extras and `config/lua/plugins/languages.lua`:
+
+- Python (`lang.python`): `pyright` + `ruff` LSP, treesitter python,
+  `:VenvSelect` virtualenv switcher, ruff provides formatting through LSP
+- SQL (`lang.sql`): `vim-dadbod` + `vim-dadbod-ui` (`Space D` toggles DB UI),
+  dadbod completion, treesitter sql. `sqlfluff` is installed but its lint and
+  format are disabled for SQL: it has no MaxCompute (ODPS) dialect and reports
+  false positives on ODPS syntax such as `${var}` templates and `MAX_PT`.
+  MaxCompute SQL gets syntax highlighting and keyword completion; there is no
+  dedicated ODPS language server. Use the project's ODPS SQL static checks
+  (e.g. `odps_sql_linter.py`) for MaxCompute-specific validation
+- Markdown (`lang.markdown`): `marksman` LSP, prettier formatting,
+  `Space c p` Markdown preview, in-buffer render via `Space u m`.
+  `markdownlint-cli2` is installed but lint is disabled for Markdown by
+  default because MD013 and related rules are noisy for long Chinese lines
+- HTML / CSS (`languages.lua`): `html` and `cssls` LSP, treesitter html/css
+- Formatting (`formatting.prettier`): prettier for HTML/CSS/Markdown/JSON/YAML
+
+AI coding with MaxCompute via `pyodps` uses the normal Python support above.
+
 ## Health checks
 
 Useful commands:
@@ -171,6 +209,7 @@ Expected state:
 - `config/lua/plugins/ai-completion.lua`: automatic AI prediction via `minuet-ai.nvim`
 - `config/lua/plugins/core.lua`: core LazyVim overrides
 - `config/lua/plugins/tooling.lua`: tooling/healthcheck noise reduction overrides
+- `config/lua/plugins/languages.lua`: HTML/CSS LSP, CSS parser, ODPS SQL and Markdown lint noise overrides
 - `config/lua/plugins/imgbed.lua`: CloudFlare-ImgBed clipboard image uploader via `pngpaste` and async `curl`
 - `config/lua/plugins/markdown.lua`: In-buffer Markdown rich rendering via `render-markdown.nvim`
 - `config/lazyvim.json`: LazyVim metadata file
