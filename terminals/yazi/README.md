@@ -41,10 +41,14 @@ The template installer runs this script automatically.
   terminal background
 - `y`/`x` also write the selected files to the macOS clipboard via
   `clipboard.yazi`; `<C-p>` pastes files from the system clipboard
-- CSV/TSV/Parquet/XLSX/DuckDB previews use `duckdb.yazi` (needs the `duckdb`
-  CLI; XLSX requires the `spatial` extension for `st_read`); `H`/`L` scroll
-  table columns (overrides history back/forward); opening XLSX still launches
-  WPS Office
+ - CSV/TSV/Parquet/DuckDB previews use `duckdb.yazi` (needs the `duckdb` CLI);
+   `H`/`L` scroll table columns (overrides history back/forward); opening XLSX
+   still launches WPS Office
+ - `*.xlsx`/`*.xlsm` previews use the local `xlsx-preview.yazi` plugin
+   (`/usr/bin/python3` + stdlib, first sheet only, streamed up to 200 rows x 80
+   columns). Corporate DLP (`CorpLink` EDLP, `%TSD-Header-###%` container) only
+   decrypts for whitelisted processes: Python is whitelisted, GDAL/duckdb is
+   not, so `st_read()` fails on those workbooks while the Python previewer works.
 - hidden files are hidden by default; press `.` to toggle
 
 ## Keys

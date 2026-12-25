@@ -39,14 +39,14 @@ append_rules = [
 
 [plugin]
 prepend_previewers = [
-  { url = "*.xlsx", run = "duckdb" },
+  { url = "*.{xlsx,xlsm}", run = "xlsx-preview" },
+  { url = "*.xls", run = "duckdb" },
   { url = "*.csv", run = "duckdb" },
   { url = "*.tsv", run = "duckdb" },
   { url = "*.parquet", run = "duckdb" },
   { url = "*.duckdb", run = "duckdb" },
 ]
 prepend_preloaders = [
-  { url = "*.xlsx", run = "duckdb", multi = false },
   { url = "*.csv", run = "duckdb", multi = false },
   { url = "*.tsv", run = "duckdb", multi = false },
   { url = "*.parquet", run = "duckdb", multi = false },
