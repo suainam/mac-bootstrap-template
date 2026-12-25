@@ -2337,61 +2337,19 @@
           ],
           "audit": {
             "allow_unaudited": true,
-            "allow_scripts": false
+            "allow_scripts": false,
+            "max_risk": "HIGH"
           },
           "gate": {
             "manual_approval": true,
             "approved": true,
             "approved_by": "user",
-            "approved_at": "2026-11-26",
-            "approved_hash": "sha256:a4cff4e7a1f963d271be79161737e62a1be966b890f4d88a7d7db46bb72acb20",
-            "reason": "User-approved official Google Gemini API CLI skill; script-free"
+            "approved_at": "2026-12-25",
+            "approved_hash": "sha256:5d602ef25472f55de48e57bcc841ac95d18d8e17170c08711abf858ad0697376",
+            "reason": "User accepted SkillSpector HIGH findings for official Gemini API CLI content, including curl-pipe-bash installation and keychain usage documentation"
           }
         },
-        "gemini-api-dev": {
-          "agents": [
-            "claude",
-            "codex",
-            "opencode",
-            "reasonix",
-            "antigravity",
-            "cross-agent"
-          ],
-          "audit": {
-            "allow_unaudited": true,
-            "allow_scripts": false
-          },
-          "gate": {
-            "manual_approval": true,
-            "approved": true,
-            "approved_by": "user",
-            "approved_at": "2026-11-26",
-            "approved_hash": "sha256:14951a21b4ee0a96e1c419683e8e7d42b90efdf93fd94a1b44d897444a268f6b",
-            "reason": "User-approved official Google Gemini API SDK skill; script-free"
-          }
-        },
-        "gemini-live-api-dev": {
-          "agents": [
-            "claude",
-            "codex",
-            "opencode",
-            "reasonix",
-            "antigravity",
-            "cross-agent"
-          ],
-          "audit": {
-            "allow_unaudited": true,
-            "allow_scripts": false
-          },
-          "gate": {
-            "manual_approval": true,
-            "approved": true,
-            "approved_by": "user",
-            "approved_at": "2026-11-26",
-            "approved_hash": "sha256:96a6df48d6d2fc668064e601bacfd095fdd616b85bd514946ecf013d1e0aaf78",
-            "reason": "User-approved official Google Gemini Live API skill; script-free"
-          }
-        },
+
         "gemini-omni-flash-api": {
           "agents": [
             "claude",
@@ -2403,15 +2361,16 @@
           ],
           "audit": {
             "allow_unaudited": true,
-            "allow_scripts": true
+            "allow_scripts": true,
+            "max_risk": "CRITICAL"
           },
           "gate": {
             "manual_approval": true,
             "approved": true,
             "approved_by": "user",
-            "approved_at": "2026-11-26",
-            "approved_hash": "sha256:a2991071e6830862665246379f8ac984ac49694fb9840e1809875c836065c13c",
-            "reason": "User-approved official Google Gemini Omni Flash video skill; Python helper scripts audited"
+            "approved_at": "2026-12-25",
+            "approved_hash": "sha256:a63f49aa0e02853e05b560e403678e9f9920b95a2cca98aa411d544a06155170",
+            "reason": "User accepted SkillSpector CRITICAL ffmpeg subprocess taint finding and HIGH credential-redaction pattern findings after review"
           }
         }
       }
