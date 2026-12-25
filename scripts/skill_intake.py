@@ -467,6 +467,16 @@ def _risk_exceeds(actual: str, maximum: str) -> bool:
     return RISK_ORDER.get(actual.upper(), 99) > RISK_ORDER.get(maximum.upper(), 99)
 
 
+def _blocked_audit(reason: str) -> AuditResult:
+    """Return an audit result that fails closed without aborting sibling skills."""
+    return AuditResult(
+        status="warn",
+        risk_level="UNASSESSED",
+        source="NVIDIA SkillSpector 2.14.0",
+        raw={"block_reason": reason},
+    )
+
+
 def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
     """Run the pinned NVIDIA static scanner and return a fail-closed audit result."""
     timeout = int(os.environ.get("SKILLSPECTOR_TIMEOUT", "120"))
@@ -495,8 +505,10 @@ def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
             )
         except FileNotFoundError as exc:
             raise RegistryError("NVIDIA SkillSpector 2.14.0 is required; run make skillspector-install") from exc
-        except subprocess.TimeoutExpired as exc:
-            raise RegistryError(f"SkillSpector timed out after {timeout}s") from exc
+        except subprocess.TimeoutExpired:
+            # The scanner ran but could not finish this skill in budget: block only
+            # this skill so one large source tree cannot freeze the whole upgrade.
+            return _blocked_audit(f"scanner_timeout:{timeout}s")
         if not report_path.is_file():
             raise RegistryError(
                 f"SkillSpector failed ({completed.returncode}) without a JSON report: "
@@ -511,12 +523,22 @@ def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
     risk_level = str(report.get("risk_assessment", {}).get("severity", "")).upper()
     if completed.returncode not in (0, 1):
         raise RegistryError(f"SkillSpector failed with exit code {completed.returncode}")
-    if not report.get("execution_successful") or not completeness.get("is_complete"):
-        raise RegistryError("SkillSpector report is incomplete or unsuccessful")
+    if not report.get("execution_successful"):
+        raise RegistryError("SkillSpector reported an unsuccessful execution")
     if risk_level not in RISK_ORDER:
         raise RegistryError(f"SkillSpector report has invalid risk severity: {risk_level or 'missing'}")
-    status = "fail" if _risk_exceeds(risk_level, skill.audit.max_risk) else "pass"
     raw = {"risk_assessment": report["risk_assessment"], "analysis_completeness": completeness}
+    if not completeness.get("is_complete"):
+        # A usable report that admits partial coverage is a security verdict, not a
+        # tool failure: never promote this skill, but keep auditing the other skills.
+        raw["block_reason"] = "incomplete_analysis"
+        return AuditResult(
+            status="warn",
+            risk_level=risk_level,
+            source="NVIDIA SkillSpector 2.14.0",
+            raw=raw,
+        )
+    status = "fail" if _risk_exceeds(risk_level, skill.audit.max_risk) else "pass"
     return AuditResult(status=status, risk_level=risk_level, source="NVIDIA SkillSpector 2.14.0", raw=raw)
 
 
