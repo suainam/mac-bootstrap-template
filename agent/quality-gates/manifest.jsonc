@@ -31,6 +31,17 @@
         "template/scripts/lib/agent-configure.sh",
         "template/scripts/agent-doctor.sh"
       ]
+    },
+    "protected-eval": {
+      "globs": [
+        "template/agent/quality-gates/**",
+        "template/scripts/audit-agent-rules.py",
+        "scripts/parent-privacy-audit.sh",
+        "template/scripts/privacy-audit.sh",
+        "agent/quality-gates/**",
+        "scripts/audit-agent-rules.py",
+        "scripts/privacy-audit.sh"
+      ]
     }
   },
   "events": {
@@ -47,6 +58,9 @@
         ],
         "agent-hooking": [
           "python-fast-static"
+        ],
+        "protected-eval": [
+          "make-check-parallel"
         ]
       }
     },
@@ -63,6 +77,10 @@
           "python-heavy-tests"
         ],
         "agent-hooking": [
+          "python-heavy-static",
+          "python-heavy-tests"
+        ],
+        "protected-eval": [
           "python-heavy-static",
           "python-heavy-tests"
         ]
