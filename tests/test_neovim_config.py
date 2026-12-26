@@ -19,7 +19,10 @@ def test_neovim_config_bootstraps_lazyvim():
 def test_neovim_config_sets_catppuccin_and_tmux_navigation():
     plugin_file = os.path.expanduser("~/.config/nvim/lua/plugins/core.lua")
     content = open(plugin_file).read()
-    assert 'colorscheme = "catppuccin-mocha"' in content
+    assert 'colorscheme = "catppuccin"' in content
+    assert 'flavour = "auto"' in content
+    assert 'light = "latte"' in content
+    assert 'dark = "mocha"' in content
     assert 'vim-tmux-navigator' in content
 
 

@@ -5,7 +5,7 @@
 ## What this setup does
 
 - Uses `LazyVim` as the base distribution
-- Keeps the main theme on `catppuccin-mocha`
+- Uses Catppuccin in `auto` mode. Neovim selects Latte for a light background and Mocha for a dark background.
 - Integrates pane navigation with `tmux` via `Option-h/j/k/l`
 - Uses a dedicated `uv`-managed Python host for Neovim providers:
   - `~/.local/share/neovim-python/bin/python`

@@ -91,7 +91,7 @@ Package management and profile migration follow
 [`docs/package-management-guide.md`](docs/package-management-guide.md) and [`docs/private-overlay.md`](docs/private-overlay.md).
 VS Code is installed through Homebrew, and extensions are installed when the
 `code` CLI is available.
-Neovim / LazyVim notes live in `editors/neovim/README.md`.
+For Neovim setup and automatic theme selection, see the [LazyVim guide](editors/neovim/README.md).
 Legacy Vim notes live in `editors/vim/README.md`.
 Ghostty uses `Liga SFMono Nerd Font` as the primary font and pins CJK glyphs to
 `PingFang SC` through codepoint maps. `font-thicken` is off: macOS font
