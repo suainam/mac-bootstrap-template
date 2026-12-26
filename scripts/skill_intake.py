@@ -6,7 +6,9 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -499,6 +501,12 @@ def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
             "--output",
             str(report_path),
         ]
+        started = time.monotonic()
+        print(
+            f"[skillspector] scanning {skill.source_id}/{skill.name} (timeout={timeout}s)...",
+            file=sys.stderr,
+            flush=True,
+        )
         try:
             completed = subprocess.run(
                 command, text=True, capture_output=True, check=False, timeout=timeout
@@ -508,7 +516,18 @@ def scan_skill_security(skill: SkillRef, path: Path) -> AuditResult:
         except subprocess.TimeoutExpired:
             # The scanner ran but could not finish this skill in budget: block only
             # this skill so one large source tree cannot freeze the whole upgrade.
+            print(
+                f"[skillspector] timeout after {timeout}s on {skill.source_id}/{skill.name}; blocking this skill",
+                file=sys.stderr,
+                flush=True,
+            )
             return _blocked_audit(f"scanner_timeout:{timeout}s")
+        elapsed = time.monotonic() - started
+        print(
+            f"[skillspector] done {skill.source_id}/{skill.name} in {elapsed:.1f}s",
+            file=sys.stderr,
+            flush=True,
+        )
         if not report_path.is_file():
             raise RegistryError(
                 f"SkillSpector failed ({completed.returncode}) without a JSON report: "

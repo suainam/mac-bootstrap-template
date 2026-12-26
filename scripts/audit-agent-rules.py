@@ -10,13 +10,39 @@ from pathlib import Path
 HOME = Path.home()
 WORK = HOME / "work"
 MAX_LINES_LIMIT = 300
+GLOBAL_MAX_LINES_LIMIT = 120
+GLOBAL_MAX_BYTES_LIMIT = 6144
+CANONICAL_RULES = Path(__file__).resolve().parent.parent / "agent" / "rules" / "AGENTS.md"
 
 GLOBAL_HOSTS = [
+    ("Canonical", CANONICAL_RULES),
     ("Claude", HOME / ".claude" / "CLAUDE.md"),
     ("Codex", HOME / ".codex" / "AGENTS.md"),
     ("OpenCode", HOME / ".config" / "opencode" / "AGENTS.md"),
     ("Gemini/Antigravity", HOME / ".gemini" / "GEMINI.md"),
 ]
+
+
+def check_global_budget(
+    content: str,
+    max_lines: int = GLOBAL_MAX_LINES_LIMIT,
+    max_bytes: int = GLOBAL_MAX_BYTES_LIMIT,
+    byte_count: int | None = None,
+) -> tuple[int, int, list[str]]:
+    """Return (non_empty_lines, byte_count, warnings) for a global rule file."""
+    non_empty_lines = sum(1 for line in content.splitlines() if line.strip())
+    if byte_count is None:
+        byte_count = len(content.encode("utf-8"))
+    warnings = []
+    if non_empty_lines > max_lines:
+        warnings.append(
+            f"Global rule non-empty line budget exceeded ({non_empty_lines} > {max_lines})"
+        )
+    if byte_count > max_bytes:
+        warnings.append(
+            f"Global rule byte budget exceeded ({byte_count} > {max_bytes})"
+        )
+    return non_empty_lines, byte_count, warnings
 
 
 def audit_global_hosts() -> list[dict]:
@@ -25,14 +51,26 @@ def audit_global_hosts() -> list[dict]:
         exists = path.exists()
         is_symlink = path.is_symlink()
         target = str(path.resolve()) if is_symlink else None
-        line_count = len(path.read_text(encoding="utf-8", errors="ignore").splitlines()) if exists else 0
+        if exists:
+            raw_bytes = path.read_bytes()
+            content = raw_bytes.decode("utf-8", errors="ignore")
+            non_empty_lines, byte_count, warnings = check_global_budget(
+                content, byte_count=len(raw_bytes)
+            )
+            status = "WARN" if warnings else "OK"
+        else:
+            non_empty_lines, byte_count, warnings = 0, 0, []
+            status = "MISSING"
         results.append({
             "host": host_name,
             "path": str(path).replace(str(HOME), "~"),
             "exists": exists,
             "is_symlink": is_symlink,
             "target": target.replace(str(HOME), "~") if target else None,
-            "lines": line_count,
+            "lines": non_empty_lines,
+            "bytes": byte_count,
+            "warnings": warnings,
+            "status": status,
         })
     return results
 
@@ -129,13 +167,20 @@ def main() -> int:
     file_findings, parity_findings = audit_workspace_repos()
 
     print("=== 1. Agent Global Host Rules ===")
+    warn_count = 0
     for item in global_results:
-        status = "OK" if item["exists"] else "MISSING"
+        status = item["status"]
+        if status == "WARN":
+            warn_count += 1
         symlink_info = f" -> {item['target']}" if item["is_symlink"] else ""
-        print(f"  [{status}] {item['host']:<18} {item['path']} ({item['lines']} lines){symlink_info}")
+        print(
+            f"  [{status}] {item['host']:<18} {item['path']} "
+            f"({item['lines']} non-empty lines, {item['bytes']} bytes){symlink_info}"
+        )
+        for warn in item.get("warnings", []):
+            print(f"       ⚠️  {warn}")
 
     print("\n=== 2. Workspace Repositories & Subprojects ===")
-    warn_count = 0
     for item in file_findings:
         status_label = item["status"]
         if status_label != "OK":

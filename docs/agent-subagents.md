@@ -28,10 +28,67 @@ catalog, not to this document.
 Escalate deploy/test only when their findings require design judgment, not just
 command execution.
 
+## Subagent Delegation Contract
+
+Work inline for tasks one agent can finish in about half a day. Larger,
+changing work may use orchestration only when at least two independent slices
+exist. An explicitly required independent review follows its own task scope.
+Host and user restrictions on delegation always apply.
+
+- **Caps**: at most 5 concurrent children and 15 minutes per child, or the
+  host's stricter limit. Use supported runtime controls; if enforcement and
+  supervision are unavailable, work inline. Use the main or fast model tier;
+  never silently choose a costlier tier.
+- **Ownership & Single responsibility & task slicing**: the parent owns scope,
+  verification, integration, and reporting. Each child has one cohesive slice
+  with explicit file ownership. Never assign concurrent writers to the same files.
+  The parent may take over only after the child stops and its changes are inspected.
+- **Preflight & Offline preflight & no blind downloads**: identify slices,
+  dependencies, available tools, verification, and human gates before spawning.
+  Tooling, dependencies, and packages must be pre-installed locally; never trigger
+  blind downloads during execution.
+- **Brief**: Give each child the goal, owned paths, exclusions, findings, rationale,
+  verification, completion criteria, blocking decisions and deadline. Include
+  enough context to work independently regardless of host history settings.
+- **Supervision & Progress heartbeat & deadlock prevention**: children report at
+  milestones and at least every 60 seconds. Inspect silence of about 3 minutes
+  using the host's status/output tools; distinguish a running command from a
+  stalled child before interrupting it. Report meaningful progress to the user and
+  batch non-blocking questions.
+- **Closeout**: stop or consume every child before ending the task. Verify its
+  claims; retain and report partial work when interrupted. Record durable lessons only when explicitly requested.
+- **Workflow routing**: see the role table and P1–P4 workflows in this document.
+  Resolve this path relative to the template source checkout, not the user's current repository.
+
+## Reply Routing
+
+The user's explicit format, language, and depth win over every default here.
+Default register: caveman ultra — compress wording only; keep semantics, numbers,
+negation, security warnings, and multi-step order intact. STE state and evidence
+stay explicit and outrank compression.
+
+- `/ste`: load `~/.agents/skills/ste/SKILL.md`. Explicit trigger only, active until
+  "stop ste" or "normal mode"; never a global default.
+- Academic, technical, or professional prose you are drafting or revising:
+  `claim-first` owns the defensiveness judgement. `ste` still owns
+  the agent's own replies; `humanizer-zh` still owns generic Chinese cleanup.
+- Complex explanation with real visual payoff, or an explicit request: the
+  `answer-me-with-html` page is the single main deliverable; summarize in chat,
+  never duplicate the page text. A list or table alone is not a reason; trigger on
+  an explicit request or genuine visual payoff. Add `explain-changes` content as
+  needed; diagrams come from `archify` (inside the page or standalone); Chinese
+  prose polish is `humanizer-zh` (page or standalone).
+- Explaining finished work stays a walkthrough unless the user asks for the full
+  explain-changes flow (scratchpad, quiz, retest).
+- RTK, CBM, and ponytail govern execution, not reply format. Artifact lint proves
+  form, not facts.
+- Open generated files intended for human reading in the appropriate local app
+  before handing them off. Include their paths in the final reply. Continue to
+  preview source code in the editor.
+
 ## When To Spawn
 
-The authoritative contract lives in `agent/rules/AGENTS.md` under
-`## Subagent Delegation Contract`; this document adds role detail and workflow routing.
+This document holds the authoritative delegation contract above alongside role detail and workflow routing.
 
 Every task text carries the contract fields, including the reporting duty: one
 line per milestone and at least every ~60 s, or the parent treats silence as a
@@ -112,6 +169,45 @@ Run regression checks only. Do not edit files. Use the repo-local environment.
 Run make doctor, make check, and focused smoke checks relevant to the change.
 Report exit codes, skipped tests, and warnings.
 ```
+
+## Delegation Brief Template
+
+Use this brief only for delegated work. Parent owns scope, boundaries, verification. Child must not re-run finished discovery.
+
+### Roles & Models
+
+Fill from the deployment's model catalog; the table below shows the expected shape, not fixed values.
+
+| Role       | Model selector (instance/model) | Reasoning Effort | Permission |
+|------------|--------------------------------|------------------|------------|
+| Lead       | lead instance, planning model  | medium/high      | Supervised |
+| Builder    | one or more fast build models | low/medium       | Worktree isolation; one writer per checkout |
+| Playtester | different family for required independent review | medium | Supervised, read-only prompt, max 3 review rounds |
+| Copywriter | cheapest text model           | low/medium       | Supervised |
+
+Use a different model family when independent review is explicitly required.
+Report an unavailable required reviewer instead of silently substituting one.
+
+### Threads
+
+- New threads default to **Supervised** (not Full access).
+- More than one concurrent writer → new thread or delegated task with explicit worktree isolation.
+- Give every child the full brief: goal, read/write file boundaries, verification commands, completion condition, blocking decisions, time cap. Do not assume inherited context.
+
+### Completion Criteria
+
+- [ ] Code changes: tests pass at the repo's configured coverage gate (skip for config/docs-only changes).
+- [ ] For critical invariants or project mandates, demonstrate a failing case and a passing fix in isolation.
+- [ ] Config/docs changes: audit and smoke gates instead of coverage.
+- [ ] Deleted symbol refs cleaned from tests/docs.
+
+### Edit Boundaries
+
+Fill per task; the brief, not a global rule, owns these. Example placeholders:
+
+- May write: `<files>`
+- Must not touch: `<files>`
+- Durable memory writes only on explicit user request.
 
 ## Commit Boundary
 

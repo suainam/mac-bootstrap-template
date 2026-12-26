@@ -117,9 +117,9 @@
             "manual_approval": true,
             "approved": true,
             "approved_by": "dsl",
-            "approved_at": "2026-09-21",
-            "approved_hash": "sha256:07d76735eed4b7e88e1d32c592ae6642f165bb9c004f337f3f90edc70ac7fbb9",
-            "reason": "User-requested official TypeSafe agent Skill; reviewed script-free MIT source and bound the fetched content hash"
+            "approved_at": "2026-12-26",
+            "approved_hash": "sha256:cda787c5ac4388581f2e9857f05b341de2413427da2efa5e61779a55344c6172",
+            "reason": "Reviewed TypeSafe guidance update, including consent before live API testing. Redact sensitive request data before logging."
           },
           "reason": "Official TypeSafe agent Skill for Claude Code, Codex, and Antigravity CLI; OMP keeps its bundled pi-typesafe Skill"
         }
@@ -194,9 +194,9 @@
             "manual_approval": true,
             "approved": true,
             "approved_by": "dsl",
-            "approved_at": "2026-07-10",
-            "approved_hash": "sha256:b146008599c31057cef1c145774cea5d5afb30e8f43fa802e47a4b461419aaaf",
-            "reason": "User-confirmed global routed; approved current quarantined version after clean redistribution"
+            "approved_at": "2026-12-26",
+            "approved_hash": "sha256:785fe71ce30164eed4a3e0d5a5067ef32b0f24e523ad47baa3c7aff36a9aa3b0",
+            "reason": "Reviewed narrower discovery triggers, source verification and explicit confirmation before installation."
           }
         }
       }
@@ -1223,9 +1223,9 @@
             "manual_approval": true,
             "approved": true,
             "approved_by": "dsl",
-            "approved_at": "2026-11-10",
-            "approved_hash": "sha256:e2b406e32adbd4442241a689d7d0aa8d6f35c2ac2c43c14e02ae1869435e586d",
-            "reason": "User-confirmed project skill; approved current quarantined version for mac-bootstrap"
+            "approved_at": "2026-12-26",
+            "approved_hash": "sha256:d00d6c1967026849fd97fef7e2ea7e319ff31ce32f1d9f7109345bebe30d8c70",
+            "reason": "Reviewed manifest version bump from 1.0.1 to 1.0.2. No other content changed."
           }
         },
         "web-design-engineer": {
@@ -2281,9 +2281,9 @@
             "manual_approval": true,
             "approved": true,
             "approved_by": "dsl",
-            "approved_at": "2026-10-25",
-            "approved_hash": "sha256:34768342dbf3b84e2440fc8dd11fed23f099c605fdfd7edf57317ec9159ce82d",
-            "reason": "User-approved planning-and-task-breakdown for s-planner guided DAG output; script-free text, LOW risk"
+            "approved_at": "2026-12-26",
+            "approved_hash": "sha256:ffd51120ccac6b70fa5cd431e4dd7a056fb3ff6cced74e44ffab9c972060974b",
+            "reason": "Reviewed source spec field and bundled Definition of Done checklist for planning."
           }
         }
       }

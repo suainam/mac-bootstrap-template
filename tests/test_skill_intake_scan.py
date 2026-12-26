@@ -99,7 +99,9 @@ def test_scan_skill_security_blocks_incomplete_report_without_raising(
 
 
 def test_scan_skill_security_blocks_on_scanner_timeout(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     registry = load_registry(write_registry_for_external(tmp_path, "safe"))
     skill = registry.skills[("external", "safe")]
@@ -112,6 +114,10 @@ def test_scan_skill_security_blocks_on_scanner_timeout(
     monkeypatch.setattr("scripts.skill_intake.subprocess.run", fake_run)
     result = scan_skill_security(skill, tmp_path)
 
+    captured = capsys.readouterr()
+    assert "[skillspector] scanning external/safe" in captured.err
+    assert "[skillspector] timeout after" in captured.err
+    assert captured.out == ""
     assert result.status == "warn"
     assert result.risk_level == "UNASSESSED"
     assert result.raw["block_reason"].startswith("scanner_timeout")
