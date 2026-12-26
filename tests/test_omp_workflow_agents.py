@@ -67,13 +67,20 @@ def test_only_planner_and_designer_delegate_and_implementer_is_leaf():
 
 
 def test_subagent_delegation_contract_contains_mandated_reliability_rules():
-    """Subagent Delegation Contract in AGENTS.md must enforce offline preflight,
-    single-responsibility slicing, and progress heartbeats."""
+    """Global AGENTS.md must route to the authoritative Subagent Delegation Contract
+    in docs/agent-subagents.md, which enforces offline preflight, single-responsibility
+    slicing, and progress heartbeats."""
     agents_rules_path = Path(TEMPLATE) / "agent" / "rules" / "AGENTS.md"
+    subagents_doc_path = Path(TEMPLATE) / "docs" / "agent-subagents.md"
     assert agents_rules_path.is_file(), f"missing rules file: {agents_rules_path}"
-    content = agents_rules_path.read_text(encoding="utf-8")
+    assert subagents_doc_path.is_file(), f"missing subagents doc: {subagents_doc_path}"
 
-    assert "## Subagent Delegation Contract" in content
-    assert "Offline preflight & no blind downloads" in content
-    assert "Single responsibility & task slicing" in content
-    assert "Progress heartbeat & deadlock prevention" in content
+    rules_content = agents_rules_path.read_text(encoding="utf-8")
+    assert "## Subagent Delegation Contract" in rules_content
+    assert "docs/agent-subagents.md" in rules_content
+
+    doc_content = subagents_doc_path.read_text(encoding="utf-8")
+    assert "## Subagent Delegation Contract" in doc_content
+    assert "Offline preflight & no blind downloads" in doc_content
+    assert "Single responsibility & task slicing" in doc_content
+    assert "Progress heartbeat & deadlock prevention" in doc_content
