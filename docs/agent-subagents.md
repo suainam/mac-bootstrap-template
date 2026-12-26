@@ -209,6 +209,14 @@ Fill per task; the brief, not a global rule, owns these. Example placeholders:
 - Must not touch: `<files>`
 - Durable memory writes only on explicit user request.
 
+## Adversarial Review & Solidification Patterns
+
+These patterns guide multi-agent collaboration, advisory findings, skepticism, and code review. Priority: supplementary to the Core Operating Rules.
+
+- **Core Principle**: For review-only work, report findings, evidence and a proposed check. For authorized fixes, reproduce defects where feasible, verify the fix and retain regression coverage. Follow project gates and documentation contracts. Git examples grant no permission to commit, publish, delete or clean up. Preserve existing branches, worktrees and unrelated changes.
+- **Opposing Stances**: **Delivery** pushes the change toward done and supplies evidence for each claim (what was tried, chosen, and proved). **Verify** looks for defects and does not accept "tests pass" as proof; it reproduces the failure or names the missing evidence. Disagreement resolves by: (1) direct evidence exchange, (2) coordinator decision with rationale, (3) human decision at the next human gate. Neither side may close a finding by agreeing to skip it; converged review still requires artifacts (command output, screenshots, logs).
+- **Verification and closeout**: Use required verification and worktree setup. Check required `.worktreeinclude` entries without exposing contents. Respect issue linkage, metrics and release rules. Report residual changes and remote status.
+
 ## Commit Boundary
 
 Subagents may report findings, but the main thread stages and commits. For the
